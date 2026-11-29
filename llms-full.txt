@@ -1386,7 +1386,7 @@ On an account with no extra password, the flag is reported as unnecessary and th
 
 [Section titled “Sign in without a terminal”](#sign-in-without-a-terminal)
 
-A password is read from a file, never from a flag value. A path of `-` reads standard input.
+A password is read from a file, never from a flag value. A path of `-` reads standard input. The password is everything in it except one trailing line break.
 
 ```bash
 # from a file
@@ -14783,7 +14783,14 @@ pass-store show github | proton pass items update github.com --secret-file passw
 
 Types are `login` (the default), `note`, `credit-card`, `wifi`, `ssh-key`, `identity`, `alias` and `custom`. Identity stores thirty-one fields, which the [reference](/pass/items/) lists.
 
-`update` takes the same flags as `create` and leaves anything you do not pass alone.
+`update` takes the same flags as `create` and leaves anything you do not pass alone. A field the item’s type does not have is refused, by `create` and by `update`.
+
+To take a field off, `update` has a `--clear-` flag beside each one, and `--clear-field` for a custom field:
+
+```bash
+proton pass items update github.com --clear-note --clear-totp-uri
+proton pass items update github.com --clear-field "Security question"
+```
 
 ### Choose where a login fills in
 
@@ -14814,9 +14821,10 @@ proton pass items update GitHub --url github.com --url exact-url:https://github.
 **A secret is never a flag value.** The secret parts of an item come from a file or from stdin, the way the account password does.
 
 * `--secret-file NAME=FILE` can be given as often as you like.
-* `--secret-file NAME=-` reads that one from standard input. Only one thing per run may read it.
+* `--secret-file NAME=-` reads that one from standard input. Only one thing per run may read it. Read a second one from a file, or from `<(command)` in a shell that has it.
+* A value keeps every character except one trailing line break.
 
-`NAME` is one of the item’s own secret fields - `password`, `totp-uri`, `number`, `cvv`, `pin`, `private-key` - or any other name, which makes a hidden custom field of it.
+`NAME` is one of the item’s own fields - `password`, `totp-uri`, `number`, `cvv`, `pin`, `private-key`, `note`, `username`, `email` - or any other name, which makes a hidden custom field of it.
 
 A value that is an `otpauth://` URI is stored as a two-factor field rather than a hidden one.
 
@@ -14910,7 +14918,11 @@ proton pass items trash github.com
 proton pass trash restore github.com
 proton pass items delete github.com          # permanent
 proton pass items trash --older-than 1y --type login --dry-run
+proton pass trash list --vault Archive
+proton pass trash restore --vault Archive
 ```
+
+`--vault` on `trash list`, `trash restore` and `trash empty` acts on one vault’s trash.
 
 `delete` and `trash empty` are permanent, so they show what would go and ask first. So does a filtered `trash`, since the filter chose the items rather than you. See [Dry runs and confirmations](/using/confirmations/).
 
@@ -14941,7 +14953,7 @@ proton pass vaults unhide Archive
 
 A hidden vault is left out of `items list`, the trash, `aliases list`, `sharing list`, the password checks and `breaches list`, and looking an item up by name does not search it. `items list --vault Archive` still lists it, and an item’s ID still reaches it. `vaults list` shows every vault, and says which are hidden.
 
-* `trash empty` leaves the trash of a hidden vault alone.
+* The trash commands leave a hidden vault’s trash alone unless `--vault` names it.
 * A new item without `--vault` goes to your first vault that is not hidden.
 * Only you stop seeing it: hiding a shared vault changes nothing for its other members.
 
@@ -16048,7 +16060,7 @@ proton pass items attachments update github.com passport.pdf --name passport-203
 
 Create an item.
 
-A secret is read from a file, never from a flag value: –secret-file NAME=FILE, and - as the file reads standard input. NAME is cvv, number, password, pin, private-key, totp-uri, or any name at all, which makes a hidden custom field of it.
+A secret is read from a file, never from a flag value: –secret-file NAME=FILE, and - as the file reads standard input. One trailing line break is dropped. NAME is one of these fields, or any other name for a hidden custom field: cvv, email, note, number, password, pin, private-key, totp-uri, username.
 
 –generate-password makes one instead, so a new login needs no file: it is shaped by the same flags `pass generate` takes.
 
@@ -16082,7 +16094,7 @@ proton pass items create --type custom --name Router --field 'Network/SSID=home'
 | `--company string`                | Set the company (identity)                                                                                                |
 | `--country string`                | Set the country (identity)                                                                                                |
 | `--county string`                 | Set the county (identity)                                                                                                 |
-| `--email string`                  | Set the email address (login)                                                                                             |
+| `--email string`                  | Set the email address (login, identity)                                                                                   |
 | `--expiry string`                 | Set the card expiry, YYYY-MM (credit-card)                                                                                |
 | `--facebook string`               | Set the facebook (identity)                                                                                               |
 | `--field stringArray`             | Set a custom field, as NAME=VALUE or SECTION/NAME=VALUE (repeatable)                                                      |
@@ -16585,11 +16597,13 @@ proton pass items unpin github.com
 
 Change an item’s fields.
 
-A secret is read from a file, never from a flag value: –secret-file NAME=FILE, and - as the file reads standard input. NAME is cvv, number, password, pin, private-key, totp-uri, or any name at all, which makes a hidden custom field of it.
+A secret is read from a file, never from a flag value: –secret-file NAME=FILE, and - as the file reads standard input. One trailing line break is dropped. NAME is one of these fields, or any other name for a hidden custom field: cvv, email, note, number, password, pin, private-key, totp-uri, username.
 
 –generate-password replaces the password with one it makes.
 
 –url replaces every URL the login has, and takes the rules `items create` lists: exact-host:, exact-url:, starts-with:, pattern: and never:.
+
+–clear-note removes the note, –clear-field NAME a custom field, and so on for each field.
 
 –attach puts a local file on the item, and needs a paid Pass plan. –detach takes one off by name or ID; it stays in the item’s history.
 
@@ -16605,6 +16619,8 @@ proton pass items update GitHub --secret-file password=-
 proton pass items update GitHub --username roman-16 --url github.com
 proton pass items update GitHub --url github.com --url exact-url:https://github.com/login
 proton pass items update GitHub --generate-password
+proton pass items update GitHub --secret-file note=/run/secrets/recovery-codes
+proton pass items update GitHub --clear-note --clear-totp-uri
 proton pass items update Passport --attach ~/scans/visa.pdf --detach passport.pdf
 proton pass items update shop --display-name 'Jane R'
 proton pass items update shop --clear-display-name
@@ -16618,14 +16634,60 @@ proton pass items update shop --clear-simplelogin-note
 | `--attach stringArray`            | Attach a local file (repeatable)                                                                                          |
 | `--birthdate string`              | Replace the birthdate (identity)                                                                                          |
 | `--city string`                   | Replace the city (identity)                                                                                               |
+| `--clear-address`                 | Remove the address (identity)                                                                                             |
+| `--clear-birthdate`               | Remove the birthdate (identity)                                                                                           |
+| `--clear-city`                    | Remove the city (identity)                                                                                                |
+| `--clear-company`                 | Remove the company (identity)                                                                                             |
+| `--clear-country`                 | Remove the country (identity)                                                                                             |
+| `--clear-county`                  | Remove the county (identity)                                                                                              |
+| `--clear-cvv`                     | Remove the security code (credit-card)                                                                                    |
 | `--clear-display-name`            | Remove the display name (alias)                                                                                           |
+| `--clear-email`                   | Remove the email address (login, identity)                                                                                |
+| `--clear-expiry`                  | Remove the expiry date (credit-card)                                                                                      |
+| `--clear-facebook`                | Remove the facebook (identity)                                                                                            |
+| `--clear-field stringArray`       | Remove a custom field, as NAME or SECTION/NAME (repeatable)                                                               |
+| `--clear-first-name`              | Remove the first name (identity)                                                                                          |
+| `--clear-floor`                   | Remove the floor (identity)                                                                                               |
+| `--clear-full-name`               | Remove the full name (identity)                                                                                           |
+| `--clear-gender`                  | Remove the gender (identity)                                                                                              |
+| `--clear-holder`                  | Remove the cardholder name (credit-card)                                                                                  |
+| `--clear-instagram`               | Remove the instagram (identity)                                                                                           |
+| `--clear-job-title`               | Remove the job title (identity)                                                                                           |
+| `--clear-last-name`               | Remove the last name (identity)                                                                                           |
+| `--clear-license-number`          | Remove the license number (identity)                                                                                      |
+| `--clear-linkedin`                | Remove the linkedin (identity)                                                                                            |
+| `--clear-middle-name`             | Remove the middle name (identity)                                                                                         |
+| `--clear-note`                    | Remove the note                                                                                                           |
+| `--clear-number`                  | Remove the card number (credit-card)                                                                                      |
+| `--clear-organization`            | Remove the organization (identity)                                                                                        |
+| `--clear-passport-number`         | Remove the passport number (identity)                                                                                     |
+| `--clear-password`                | Remove the password (login, wifi)                                                                                         |
+| `--clear-personal-website`        | Remove the personal website (identity)                                                                                    |
+| `--clear-phone`                   | Remove the phone (identity)                                                                                               |
+| `--clear-pin`                     | Remove the PIN (credit-card)                                                                                              |
+| `--clear-postal-code`             | Remove the postal code (identity)                                                                                         |
+| `--clear-private-key`             | Remove the private key (ssh-key)                                                                                          |
+| `--clear-public-key`              | Remove the public key (ssh-key)                                                                                           |
+| `--clear-reddit`                  | Remove the reddit (identity)                                                                                              |
+| `--clear-second-phone`            | Remove the second phone (identity)                                                                                        |
 | `--clear-simplelogin-note`        | Remove the SimpleLogin note (alias)                                                                                       |
+| `--clear-social-security-number`  | Remove the social security number (identity)                                                                              |
+| `--clear-ssid`                    | Remove the network name (wifi)                                                                                            |
+| `--clear-state`                   | Remove the state (identity)                                                                                               |
+| `--clear-totp-uri`                | Remove the two-factor secret (login)                                                                                      |
+| `--clear-url`                     | Remove the URLs (login)                                                                                                   |
+| `--clear-username`                | Remove the username (login)                                                                                               |
+| `--clear-website`                 | Remove the website (identity)                                                                                             |
+| `--clear-work-email`              | Remove the work email (identity)                                                                                          |
+| `--clear-work-phone`              | Remove the work phone (identity)                                                                                          |
+| `--clear-x-handle`                | Remove the x handle (identity)                                                                                            |
+| `--clear-yahoo`                   | Remove the yahoo (identity)                                                                                               |
 | `--company string`                | Replace the company (identity)                                                                                            |
 | `--country string`                | Replace the country (identity)                                                                                            |
 | `--county string`                 | Replace the county (identity)                                                                                             |
 | `--detach stringArray`            | Remove an attachment, by name or ID (repeatable)                                                                          |
 | `--display-name string`           | Replace the name recipients see on mail from it (alias)                                                                   |
-| `--email string`                  | Replace the email address (login)                                                                                         |
+| `--email string`                  | Replace the email address (login, identity)                                                                               |
 | `--expiry string`                 | Replace the card expiry, YYYY-MM (credit-card)                                                                            |
 | `--facebook string`               | Replace the facebook (identity)                                                                                           |
 | `--field stringArray`             | Replace a custom field, as NAME=VALUE or SECTION/NAME=VALUE (repeatable)                                                  |
@@ -17432,7 +17494,7 @@ Holds `empty`, `list` and `restore`.
 
 Delete everything in the trash, permanently.
 
-What a hidden vault holds in its trash is left alone. `vaults unhide` brings it back into reach.
+What a hidden vault holds in its trash is left alone unless –vault names it.
 
 ```plaintext
 proton pass trash empty
@@ -17440,7 +17502,12 @@ proton pass trash empty
 
 ```bash
 proton pass trash empty
+proton pass trash empty --vault Archive
 ```
+
+| Flag             | Description                          |
+| ---------------- | ------------------------------------ |
+| `--vault string` | Match only this vault, by name or ID |
 
 ## `list`
 
@@ -17448,7 +17515,7 @@ proton pass trash empty
 
 List what is in the trash.
 
-What a hidden vault holds in its trash is left out.
+What a hidden vault holds in its trash is left out unless –vault names it.
 
 ```plaintext
 proton pass trash list
@@ -17456,14 +17523,16 @@ proton pass trash list
 
 ```bash
 proton pass trash list
+proton pass trash list --vault Archive
 ```
 
-| Flag            | Description                                     |
-| --------------- | ----------------------------------------------- |
-| `--desc`        | Reverse the order                               |
-| `--limit int`   | How many items per page; 0 for all of them      |
-| `--page int`    | Which page of results, counting from zero       |
-| `--sort string` | Order by: name, type, modified (default `name`) |
+| Flag             | Description                                     |
+| ---------------- | ----------------------------------------------- |
+| `--desc`         | Reverse the order                               |
+| `--limit int`    | How many items per page; 0 for all of them      |
+| `--page int`     | Which page of results, counting from zero       |
+| `--sort string`  | Order by: name, type, modified (default `name`) |
+| `--vault string` | Match only this vault, by name or ID            |
 
 ## `restore`
 
@@ -17471,18 +17540,22 @@ proton pass trash list
 
 Put items back where they came from.
 
+What a hidden vault holds in its trash is left out of –all unless –vault names it.
+
 ```plaintext
 proton pass trash restore [REF...]
 ```
 
 ```bash
 proton pass trash restore GitHub
+proton pass trash restore --vault Archive
 proton pass trash restore --all
 ```
 
-| Flag    | Description                                      |
-| ------- | ------------------------------------------------ |
-| `--all` | Act on everything in scope, rather than a subset |
+| Flag             | Description                                      |
+| ---------------- | ------------------------------------------------ |
+| `--all`          | Act on everything in scope, rather than a subset |
+| `--vault string` | Match only this vault, by name or ID             |
 
 ***
 

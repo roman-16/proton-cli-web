@@ -201,7 +201,7 @@
 </table>
 <div class="sl-heading-wrapper level-h2"><h2 id="create"><code dir="auto">create</code></h2><a class="sl-anchor-link" href="#create"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “create”</span></a></div>
 <p>Create an item.</p>
-<p>A secret is read from a file, never from a flag value: –secret-file NAME=FILE, and - as the file reads standard input. NAME is cvv, number, password, pin, private-key, totp-uri, or any name at all, which makes a hidden custom field of it.</p>
+<p>A secret is read from a file, never from a flag value: –secret-file NAME=FILE, and - as the file reads standard input. One trailing line break is dropped. NAME is one of these fields, or any other name for a hidden custom field: cvv, email, note, number, password, pin, private-key, totp-uri, username.</p>
 <p>–generate-password makes one instead, so a new login needs no file: it is shaped by the same flags <code dir="auto">pass generate</code> takes.</p>
 <p>–url takes an address, which fills on it, its parent domain and their subdomains. A rule in front fills it more narrowly: exact-host:, exact-url:, starts-with:, pattern: or never:. A regex: rule can only be set in the app.</p>
 <p>–folder names a folder by its path from its vault, Personal/Banking, and needs a paid Pass plan.</p>
@@ -246,7 +246,7 @@
 </tr>
 <tr>
 <td><code dir="auto">--email string</code></td>
-<td>Set the email address (login)</td>
+<td>Set the email address (login, identity)</td>
 </tr>
 <tr>
 <td><code dir="auto">--expiry string</code></td>
@@ -775,13 +775,14 @@
 <div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">unpin</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">github.com</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="proton pass items unpin github.com"><div></div></button></div></figure></div>
 <div class="sl-heading-wrapper level-h2"><h2 id="update"><code dir="auto">update</code></h2><a class="sl-anchor-link" href="#update"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “update”</span></a></div>
 <p>Change an item’s fields.</p>
-<p>A secret is read from a file, never from a flag value: –secret-file NAME=FILE, and - as the file reads standard input. NAME is cvv, number, password, pin, private-key, totp-uri, or any name at all, which makes a hidden custom field of it.</p>
+<p>A secret is read from a file, never from a flag value: –secret-file NAME=FILE, and - as the file reads standard input. One trailing line break is dropped. NAME is one of these fields, or any other name for a hidden custom field: cvv, email, note, number, password, pin, private-key, totp-uri, username.</p>
 <p>–generate-password replaces the password with one it makes.</p>
 <p>–url replaces every URL the login has, and takes the rules <code dir="auto">items create</code> lists: exact-host:, exact-url:, starts-with:, pattern: and never:.</p>
+<p>–clear-note removes the note, –clear-field NAME a custom field, and so on for each field.</p>
 <p>–attach puts a local file on the item, and needs a paid Pass plan. –detach takes one off by name or ID; it stays in the item’s history.</p>
 <p>–simplelogin-note replaces the note an alias brought from SimpleLogin, and –clear-simplelogin-note removes it. That note is not end-to-end encrypted, and an alias without one is refused: –note is the encrypted one.</p>
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="plaintext"><code><div class="ec-line"><div class="code"><span style="--0:#ffffff;--1:#1f2328">proton pass items update REF</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="proton pass items update REF"><div></div></button></div></figure></div>
-<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--secret-file</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">password=/run/secrets/github</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--secret-file</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">password=-</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--username</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">roman-16</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--url</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">github.com</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--url</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">github.com</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--url</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">exact-url:https://github.com/login</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--generate-password</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">Passport</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--attach</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">~/scans/visa.pdf</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--detach</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">passport.pdf</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">shop</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--display-name</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">'Jane R'</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">shop</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--clear-display-name</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">shop</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--simplelogin-note</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">'Bike shop, 2024'</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">shop</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--clear-simplelogin-note</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="proton pass items update GitHub --secret-file password=/run/secrets/githubproton pass items update GitHub --secret-file password=-proton pass items update GitHub --username roman-16 --url github.comproton pass items update GitHub --url github.com --url exact-url:https://github.com/loginproton pass items update GitHub --generate-passwordproton pass items update Passport --attach ~/scans/visa.pdf --detach passport.pdfproton pass items update shop --display-name &#x27;Jane R&#x27;proton pass items update shop --clear-display-nameproton pass items update shop --simplelogin-note &#x27;Bike shop, 2024&#x27;proton pass items update shop --clear-simplelogin-note"><div></div></button></div></figure></div>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--secret-file</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">password=/run/secrets/github</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--secret-file</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">password=-</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--username</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">roman-16</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--url</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">github.com</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--url</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">github.com</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--url</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">exact-url:https://github.com/login</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--generate-password</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--secret-file</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">note=/run/secrets/recovery-codes</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">GitHub</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--clear-note</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--clear-totp-uri</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">Passport</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--attach</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">~/scans/visa.pdf</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--detach</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">passport.pdf</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">shop</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--display-name</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">'Jane R'</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">shop</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--clear-display-name</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">shop</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--simplelogin-note</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">'Bike shop, 2024'</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">pass</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">items</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">update</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">shop</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--clear-simplelogin-note</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="proton pass items update GitHub --secret-file password=/run/secrets/githubproton pass items update GitHub --secret-file password=-proton pass items update GitHub --username roman-16 --url github.comproton pass items update GitHub --url github.com --url exact-url:https://github.com/loginproton pass items update GitHub --generate-passwordproton pass items update GitHub --secret-file note=/run/secrets/recovery-codesproton pass items update GitHub --clear-note --clear-totp-uriproton pass items update Passport --attach ~/scans/visa.pdf --detach passport.pdfproton pass items update shop --display-name &#x27;Jane R&#x27;proton pass items update shop --clear-display-nameproton pass items update shop --simplelogin-note &#x27;Bike shop, 2024&#x27;proton pass items update shop --clear-simplelogin-note"><div></div></button></div></figure></div>
 <table>
 <thead>
 <tr>
@@ -807,12 +808,196 @@
 <td>Replace the city (identity)</td>
 </tr>
 <tr>
+<td><code dir="auto">--clear-address</code></td>
+<td>Remove the address (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-birthdate</code></td>
+<td>Remove the birthdate (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-city</code></td>
+<td>Remove the city (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-company</code></td>
+<td>Remove the company (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-country</code></td>
+<td>Remove the country (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-county</code></td>
+<td>Remove the county (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-cvv</code></td>
+<td>Remove the security code (credit-card)</td>
+</tr>
+<tr>
 <td><code dir="auto">--clear-display-name</code></td>
 <td>Remove the display name (alias)</td>
 </tr>
 <tr>
+<td><code dir="auto">--clear-email</code></td>
+<td>Remove the email address (login, identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-expiry</code></td>
+<td>Remove the expiry date (credit-card)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-facebook</code></td>
+<td>Remove the facebook (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-field stringArray</code></td>
+<td>Remove a custom field, as NAME or SECTION/NAME (repeatable)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-first-name</code></td>
+<td>Remove the first name (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-floor</code></td>
+<td>Remove the floor (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-full-name</code></td>
+<td>Remove the full name (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-gender</code></td>
+<td>Remove the gender (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-holder</code></td>
+<td>Remove the cardholder name (credit-card)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-instagram</code></td>
+<td>Remove the instagram (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-job-title</code></td>
+<td>Remove the job title (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-last-name</code></td>
+<td>Remove the last name (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-license-number</code></td>
+<td>Remove the license number (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-linkedin</code></td>
+<td>Remove the linkedin (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-middle-name</code></td>
+<td>Remove the middle name (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-note</code></td>
+<td>Remove the note</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-number</code></td>
+<td>Remove the card number (credit-card)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-organization</code></td>
+<td>Remove the organization (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-passport-number</code></td>
+<td>Remove the passport number (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-password</code></td>
+<td>Remove the password (login, wifi)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-personal-website</code></td>
+<td>Remove the personal website (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-phone</code></td>
+<td>Remove the phone (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-pin</code></td>
+<td>Remove the PIN (credit-card)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-postal-code</code></td>
+<td>Remove the postal code (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-private-key</code></td>
+<td>Remove the private key (ssh-key)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-public-key</code></td>
+<td>Remove the public key (ssh-key)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-reddit</code></td>
+<td>Remove the reddit (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-second-phone</code></td>
+<td>Remove the second phone (identity)</td>
+</tr>
+<tr>
 <td><code dir="auto">--clear-simplelogin-note</code></td>
 <td>Remove the SimpleLogin note (alias)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-social-security-number</code></td>
+<td>Remove the social security number (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-ssid</code></td>
+<td>Remove the network name (wifi)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-state</code></td>
+<td>Remove the state (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-totp-uri</code></td>
+<td>Remove the two-factor secret (login)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-url</code></td>
+<td>Remove the URLs (login)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-username</code></td>
+<td>Remove the username (login)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-website</code></td>
+<td>Remove the website (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-work-email</code></td>
+<td>Remove the work email (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-work-phone</code></td>
+<td>Remove the work phone (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-x-handle</code></td>
+<td>Remove the x handle (identity)</td>
+</tr>
+<tr>
+<td><code dir="auto">--clear-yahoo</code></td>
+<td>Remove the yahoo (identity)</td>
 </tr>
 <tr>
 <td><code dir="auto">--company string</code></td>
@@ -836,7 +1021,7 @@
 </tr>
 <tr>
 <td><code dir="auto">--email string</code></td>
-<td>Replace the email address (login)</td>
+<td>Replace the email address (login, identity)</td>
 </tr>
 <tr>
 <td><code dir="auto">--expiry string</code></td>
