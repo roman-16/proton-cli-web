@@ -169,7 +169,7 @@ proton mail messages list --output yaml
 ```json
 { "type": "file", "state": "active", "unread": true }
 ```
- Keys are `snake_case`, the collection’s own key included: a listing of watched addresses is `watched_addresses`. Timestamps are `<verb>_time` in Unix seconds. Sizes are `size` in bytes. IDs are always complete. **Times come back in the zone you are working in** - `--zone`, or `TZ`, or `zone:` in your [config](/using/settings/), or your system’s. An event’s `start` and `end` are RFC 3339 with that offset, and the zone the event is anchored to is its own field: 
+ Keys are `snake_case`, the collection’s own key included: a listing of watched addresses is `watched_addresses`. Timestamps are `<verb>_time` in Unix seconds. Sizes are `size` in bytes. IDs are always complete, and a record’s `id` is the reference its commands take, the same one the ID column shows. **Times come back in the zone you are working in** - `--zone`, or `TZ`, or `zone:` in your [config](/using/settings/), or your system’s. An event’s `start` and `end` are RFC 3339 with that offset, and the zone the event is anchored to is its own field: 
 ```json
 { "start": "2026-04-16T16:00:00+02:00", "end": "2026-04-16T17:00:00+02:00", "zone": "Europe/Vienna" }
 ```
@@ -1542,7 +1542,7 @@ proton calendar events update REF --title "New title" --start 2026-04-17T10:00 -
 proton calendar events respond "Team sync" --answer accept     # emails the organizer
 proton calendar events delete "Dentist"
 ```
- Anything you do not mention is left alone, including the reminders, the recurrence and the occurrences you have cancelled. `--answer` is `accept`, `tentative` or `decline`, and applies to the whole invitation rather than to one occurrence. ## Recurring events, occurrence by occurrence [Section titled “Recurring events, occurrence by occurrence”](#recurring-events-occurrence-by-occurrence) **The reference decides how far a change reaches.** Keep the `@occurrence` part to act on that occurrence. Drop it to act on the series. `--onwards` widens one occurrence to it and everything after. 
+ Anything you do not mention is left alone, including the reminders, the recurrence and the occurrences you have cancelled. A title finds an event in the next 30 days first, and only then looks at every event. A title that matches several occurrences of a repeating event exits `4` and offers the whole series and each occurrence. The event’s ID on its own works as well as the reference a list printed. `--answer` is `accept`, `tentative` or `decline`, and applies to the whole invitation rather than to one occurrence. ## Recurring events, occurrence by occurrence [Section titled “Recurring events, occurrence by occurrence”](#recurring-events-occurrence-by-occurrence) **The reference decides how far a change reaches.** Keep the `@occurrence` part to act on that occurrence. Drop it to act on the series. `--onwards` widens one occurrence to it and everything after. 
 ```bash
 # move one standup, leaving the series alone
 proton calendar events update 4f2a1b9c@2026-04-22T09:00 --start 2026-04-22T10:30 --duration 30m
@@ -2336,7 +2336,7 @@ proton drive items list /Build --pattern "*.tmp" --recursive
 proton drive items list /Notes --keyword "parking permit" --recursive
 proton drive items get /Documents/report.pdf  # type, size, checksum, sharing state
 ```
- A filtered listing shows each item’s full path. A filter such as `--pattern` opens every folder in its scope, which takes a while over a large tree. `proton index create drive` keeps a copy of the tree on this machine and answers from it instead, and `--keyword` then matches what your text files say as well as what they are called: [Local index](/local-index/). ## Upload and download [Section titled “Upload and download”](#upload-and-download) 
+ A filtered listing shows each item’s full path. Anywhere a command takes a path, the ID a listing showed works too: [Naming what to act on](/using/naming/#drive-uses-paths). A filter such as `--pattern` opens every folder in its scope, which takes a while over a large tree. `proton index create drive` keeps a copy of the tree on this machine and answers from it instead, and `--keyword` then matches what your text files say as well as what they are called: [Local index](/local-index/). ## Upload and download [Section titled “Upload and download”](#upload-and-download) 
 ```bash
 proton drive items upload ./report.pdf /Documents
 proton drive items upload --recursive ./project /Backup
@@ -2662,6 +2662,7 @@ proton drive items get PATH
  
 ```bash
 proton drive items get /Documents/report.pdf
+proton drive items get Qt-s7R_o
 proton drive items get / --shared Q3-report.pdf
 ```
  | Flag | Description | | ----------------------------- | ----------------------------------------------------------- | | `--computer string` | Work inside this computer’s files, by name or ID | | `--link string` | Work inside a public link somebody sent you, by URL | | `--link-password-file string` | Read the public link’s password from a file, or - for stdin | | `--shared string` | Work inside an item shared with you, by name or ID | ## `list` [Section titled “list”](#list) List what is in a folder. Takes the same filters as move, copy, trash and delete, so you can preview a selection here before acting on it. What PATH is here, those commands call –scope. A filtered listing shows each item’s full path. –keyword matches names, and the contents of your text files once `proton index create drive` has downloaded them. Elsewhere - a computer, a share, a link - it matches names alone, and says so. PATH is in your own files. –computer REF lists inside a computer instead, –shared REF inside something somebody shared with you, and –link URL inside a public link somebody sent you. In the last two, / is the item itself. 
@@ -6744,13 +6745,13 @@ Try:   narrow the term, or use one of:
          7Kd91mQx  jane@example.com
          3Ns8pT2v  jane.roe@work.example
 ```
- ## Short IDs [Section titled “Short IDs”](#short-ids) On a terminal, lists shorten Proton’s IDs to eight characters and remember what they showed you. Paste one straight back into the next command. Short IDs carry no ellipsis and never start with a dash, so they copy cleanly out of a table and your shell reads them as-is. **In scripts, IDs are always full.** Pipes, redirects, `--output json` and `--output yaml` all emit complete IDs, so no script ever sees a truncated value. To turn shortening off interactively too, pass `--full-ids`. **A short ID only works on the machine that printed it.** The lookup table lives in `~/.config/proton-cli/idcache/<profile>.json`. If you copied one from elsewhere, run the matching `list` here first, or use the full ID. ## Tab completion [Section titled “Tab completion”](#tab-completion) With [completion installed](/install/#shell-completions), Tab completes every command, every flag, and the values a flag accepts: item types, output formats, setting keys, colours, icons. A `REF` completes from what your listings showed you - the short ID, and the subject, name or address beside it. So does a flag whose value names one of your things: 
+ ## Short IDs [Section titled “Short IDs”](#short-ids) On a terminal, lists shorten Proton’s IDs to eight characters and remember what they showed you. Paste one straight back into the next command. Short IDs carry no ellipsis and never start with a dash, so they copy cleanly out of a table and your shell reads them as-is. **In scripts, IDs are always full.** Pipes, redirects, `--output json` and `--output yaml` all emit complete IDs, so no script ever sees a truncated value. To turn shortening off interactively too, pass `--full-ids`. **In JSON, pass back a record’s `id`.** It is exactly what the list’s ID column shows, whole, even when it holds a `/` or an `@`. **A short ID only works on the machine that printed it.** The lookup table lives in `~/.config/proton-cli/idcache/<profile>.json`. If you copied one from elsewhere, run the matching `list` here first, or use the full ID. ## Tab completion [Section titled “Tab completion”](#tab-completion) With [completion installed](/install/#shell-completions), Tab completes every command, every flag, and the values a flag accepts: item types, output formats, setting keys, colours, icons. A `REF` completes from what your listings showed you - the short ID, and the subject, name or address beside it. So does a flag whose value names one of your things: 
 ```console
 $ proton pass items list --vault ⇥
 Work      -- 5bH2mQxK
 Personal  -- 9xL4pQrT
 ```
- `--folder`, `--label`, `--parent`, `--vault`, `--calendar`, `--album`, `--computer`, `--shared`, `--mailbox`, `--suffix` and `--into` all complete this way, and in Mail `--folder` and `--into` offer the built-in folders too. In Drive, `--into` takes a path. 
+ `--folder`, `--label`, `--parent`, `--vault`, `--calendar`, `--album`, `--computer`, `--shared`, `--mailbox`, `--suffix` and `--into` all complete this way, and in Mail `--folder` and `--into` offer the built-in folders too. In Drive, `--into` takes a path or the ID a list showed. 
 ```console
 $ proton mail conversations list
 ID        FROM                       SUBJECT                                MESSAGES  DATE
@@ -6780,22 +6781,23 @@ Nothing seen yet - run `proton pass items list` first
 proton pass items get SHARE_ID/ITEM_ID
 proton calendar events get CALENDAR_ID/EVENT_ID
 ```
- ## One occurrence of a recurring event [Section titled “One occurrence of a recurring event”](#one-occurrence-of-a-recurring-event) A recurring event is stored once and happens many times. To name a single occurrence, add its own start time after an `@`. 
+ The second ID on its own works too. An item’s ID finds it in any vault, its trash included. An event’s ID finds it in any of your calendars. A name with a `/` in it is still a name: `proton calendar events get "Q3/Q4 review"` looks for that title. ## One occurrence of a recurring event [Section titled “One occurrence of a recurring event”](#one-occurrence-of-a-recurring-event) A recurring event is stored once and happens many times. To name a single occurrence, add its own start time after an `@`. 
 ```bash
 proton calendar events get 4f2a1b9c@2026-04-16T09:00   # one occurrence
 proton calendar events get 4f2a1b9c                    # the whole series
 ```
- Keep the `@` part to act on that occurrence. Drop it to act on the series. Add `--onwards` to act on one occurrence and every later one. ## Drive uses paths [Section titled “Drive uses paths”](#drive-uses-paths) Files and folders are named by their path: 
+ Keep the `@` part to act on that occurrence. Drop it to act on the series. Add `--onwards` to act on one occurrence and every later one. ## Drive uses paths [Section titled “Drive uses paths”](#drive-uses-paths) Files and folders are named by their path, or by the ID a list showed: 
 ```bash
 proton drive items get /Documents/report.pdf
 proton drive items move /Documents/report.pdf --into /Archive
+proton drive items get Qt-s7R_o
 ```
- Some things in Drive have no place in the tree, so they have no path: a trashed item, a photo, an album. Name those by the `REF` their list showed. 
+ A path wins over an ID: an item at the top of your drive whose name looks like an ID is found by that name. Some things in Drive have no place in the tree, so they have no path: a trashed item, a photo, an album. Name those by the `REF` their list showed. 
 ```bash
 proton drive trash restore 7Kd91mQx
 proton drive photos download 3Ns8pT2v --dest-dir ./photos
 ```
- A computer, an item somebody shared with you and a public link somebody sent you each hold a tree of their own. Name the tree with `--computer REF`, `--shared REF` or `--link URL`, and everything in it by path from its root: 
+ A computer, an item somebody shared with you and a public link somebody sent you each hold a tree of their own. Name the tree with `--computer REF`, `--shared REF` or `--link URL`, and everything in it by path from its root. An ID listed inside a computer or a shared item works with the same flag; inside a link, only paths do. 
 ```bash
 proton drive items list /Documents --computer "Work laptop"
 proton drive items download /report.pdf --shared Project --dest-dir .
@@ -6862,7 +6864,11 @@ proton calendar events list --after "$day" --before "$day" --output json |
 proton mail messages list --output json | jq '.count'
 proton drive items list /Backup --output json | jq -r '.items[].name'
 ```
- Keys are `snake_case`, IDs are always complete, and enumerated values are names rather than numbers: `"type": "file"`, not `"type": 2`. ## Use exit codes as control flow [Section titled “Use exit codes as control flow”](#use-exit-codes-as-control-flow) 
+ Keys are `snake_case`, IDs are always complete, and enumerated values are names rather than numbers: `"type": "file"`, not `"type": 2`. A record’s `id` is what you pass to the next command: 
+```bash
+proton calendar events list --keyword Dentist --output json | jq -r '.events[0].id' | xargs proton calendar events get
+```
+ ## Use exit codes as control flow [Section titled “Use exit codes as control flow”](#use-exit-codes-as-control-flow) 
 ```bash
 if proton pass items get "deploy-key" >/dev/null 2>&1; then
   echo "secret exists"
