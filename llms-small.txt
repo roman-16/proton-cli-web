@@ -3425,7 +3425,7 @@ environment.systemPackages = [
   proton.packages.${pkgs.stdenv.hostPlatform.system}.default
 ];
 ```
- ## Download a binary [Section titled “Download a binary”](#download-a-binary) Every release ships raw binaries, archives, `checksums.txt` and its signature `checksums.txt.sig` on the [releases page](https://github.com/roman-16/proton-cli/releases/latest). The binaries are named `proton-cli_<os>_<arch>` for `linux`, `darwin` and `windows` on `amd64` and `arm64`. 
+ Run `nix flake update proton` and rebuild to move to a new release. ## Download a binary [Section titled “Download a binary”](#download-a-binary) Every release ships raw binaries, archives, `checksums.txt` and its signature `checksums.txt.sig` on the [releases page](https://github.com/roman-16/proton-cli/releases/latest). The binaries are named `proton-cli_<os>_<arch>` for `linux`, `darwin` and `windows` on `amd64` and `arm64`. 
 ```bash
 curl -LO https://github.com/roman-16/proton-cli/releases/latest/download/proton-cli_linux_amd64
 curl -LO https://github.com/roman-16/proton-cli/releases/latest/download/checksums.txt

@@ -9922,6 +9922,8 @@ environment.systemPackages = [
 ];
 ```
 
+Run `nix flake update proton` and rebuild to move to a new release.
+
 ## Download a binary
 
 [Section titled “Download a binary”](#download-a-binary)
