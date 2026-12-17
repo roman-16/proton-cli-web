@@ -186,13 +186,18 @@
 <td>See <a href="/help/limits/">What it can’t do</a></td>
 </tr>
 <tr>
+<td><code dir="auto">9</code></td>
+<td>It may or may not have happened</td>
+<td>Check before trying again</td>
+</tr>
+<tr>
 <td><code dir="auto">130</code></td>
 <td>Cancelled with Ctrl+C</td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<p>For a scheduled job the difference between <code dir="auto">2</code> and <code dir="auto">5</code> is the one that matters: <code dir="auto">2</code> means fix the credential, <code dir="auto">5</code> means come back later. Retrying never helps with <code dir="auto">6</code> or <code dir="auto">8</code>.</p>
+<p>For a scheduled job the difference between <code dir="auto">2</code> and <code dir="auto">5</code> is the one that matters: <code dir="auto">2</code> means fix the credential, <code dir="auto">5</code> means come back later. Retrying never helps with <code dir="auto">6</code> or <code dir="auto">8</code>. After <code dir="auto">9</code>, look for the change first: a sent message in Sent, a created event in the calendar. Running the command again can do it twice.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="json-and-yaml">JSON and YAML</h2><a class="sl-anchor-link" href="#json-and-yaml"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “JSON and YAML”</span></a></div>
 <div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">mail</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">messages</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">list</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--output</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">json</span></div></div><div class="ec-line"><div class="code"><span style="--0:#FFC799;--1:#953800">proton</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">mail</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">messages</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">list</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0550AE">--output</span><span style="--0:#FFFFFF;--1:#1F2328"> </span><span style="--0:#99FFE4;--1:#0A3069">yaml</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="proton mail messages list --output jsonproton mail messages list --output yaml"><div></div></button></div></figure></div>
 <p><strong>Every collection is one envelope</strong>, keyed by its plural name:</p>
