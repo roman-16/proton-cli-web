@@ -1,0 +1,1 @@
+import{cr as e,lr as t}from"./api-reference.astro_astro_type_script_index_0_lang.BtYAiriX.js";var n=n=>{let r=e(n,{removeTags:[`img`,`picture`]});return t(r)};export{n as parseHtmlDescription};
