@@ -1,0 +1,1 @@
+import{n,r}from"./dist.CPtbxBc3.js";var e=e=>{let t=n(e,{removeTags:[`img`,`picture`]});return r(t)};export{e as parseHtmlDescription};
