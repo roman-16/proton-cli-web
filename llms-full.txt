@@ -341,19 +341,19 @@ Anything judgeable from your command line alone is caught before signing in or c
 
 The message says what happened and what to try; the code is what a script reads.
 
-| Code  | Meaning                                                           | What to do                                                                       |
-| ----- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `0`   | Success                                                           |                                                                                  |
-| `1`   | Something you passed was wrong                                    | Fix the command. Nothing was sent                                                |
-| `2`   | Authentication failed                                             | Sign in again, or fix the password                                               |
-| `3`   | Not found                                                         | Run the matching `list`                                                          |
-| `4`   | Ambiguous, or a conflict                                          | Narrow the term, or use the ID it printed                                        |
-| `5`   | Network or server problem, including a rate limit                 | Wait and retry                                                                   |
-| `6`   | Refused by your [confirmation policy](/using/confirmations/#deny) | Change the policy; nothing about the command was wrong                           |
-| `7`   | A bug in proton                                                   | [Report it](/help/troubleshooting/#reporting-a-bug). Nothing you typed caused it |
-| `8`   | Not supported yet                                                 | See [What it can’t do](/help/limits/)                                            |
-| `9`   | It may or may not have happened                                   | Check before trying again                                                        |
-| `130` | Cancelled with Ctrl+C                                             |                                                                                  |
+| Code  | Meaning                                                           | What to do                                                                                  |
+| ----- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `0`   | Success                                                           |                                                                                             |
+| `1`   | Something you passed was wrong                                    | Fix the command. Nothing was sent                                                           |
+| `2`   | Authentication failed                                             | Sign in again, or fix the password                                                          |
+| `3`   | Not found                                                         | Run the matching `list`                                                                     |
+| `4`   | Ambiguous, or a conflict                                          | Narrow the term, or use the ID it printed. A draft that changed or was already sent says so |
+| `5`   | Network or server problem, including a rate limit                 | Wait and retry, as long as the message says when it names a time                            |
+| `6`   | Refused by your [confirmation policy](/using/confirmations/#deny) | Change the policy; nothing about the command was wrong                                      |
+| `7`   | A bug in proton                                                   | [Report it](/help/troubleshooting/#reporting-a-bug). Nothing you typed caused it            |
+| `8`   | Not supported yet                                                 | See [What it can’t do](/help/limits/)                                                       |
+| `9`   | It may or may not have happened                                   | Check before trying again                                                                   |
+| `130` | Cancelled with Ctrl+C                                             |                                                                                             |
 
 For a scheduled job the difference between `2` and `5` is the one that matters: `2` means fix the credential, `5` means come back later. Retrying never helps with `6` or `8`. After `9`, look for the change first: a sent message in Sent, a created event in the calendar. Running the command again can do it twice.
 
@@ -1142,6 +1142,7 @@ These are declared on the root, so any command takes them and they mean the same
 | `--full-ids`              | Show full IDs in interactive output (default: shortened to 8 chars on TTY)                     |
 | `--log-level string`      | Logging verbosity: debug, info, warn, error (env: PROTON_LOG_LEVEL)                            |
 | `--no-color`              | Disable colored output (env: NO_COLOR)                                                         |
+| `--no-id-cache`           | Keep no record of the IDs and names shown, and print IDs in full (env: PROTON_NO_ID_CACHE)     |
 | `--no-input`              | Never prompt; a missing credential becomes an error (env: PROTON_NO_INPUT)                     |
 | `--no-log`                | Write no diagnostic log for this run (env: PROTON_NO_LOG)                                      |
 | `-o, --output string`     | Output format: text, json, yaml (default “text”)                                               |
@@ -1186,11 +1187,13 @@ There is no telemetry, and there is nothing to turn off. proton-cli never report
 
 [Section titled “What is stored on disk”](#what-is-stored-on-disk)
 
-The paths are listed under [Files on disk](/using/settings/#files-on-disk). Three of them hold something sensitive.
+The paths are listed under [Files on disk](/using/settings/#files-on-disk). Four of them hold something sensitive.
 
 **The session file**, one per profile, mode `0600`, holds the session tokens and your key password. The key password is stored encrypted with a key that Proton holds and hands out only to a live session, so it is never on disk in cleartext, and **ending the session** - `proton account logout`, or from any Proton app - makes a leaked copy undecryptable. The file still holds the session’s refresh token, so it is not safe to share; revoking neutralises a leak, it does not excuse one.
 
 **The diagnostic log**, mode `0600`, holds what each run did, written so it can be handed to a stranger: addresses, IDs, paths, tokens, subjects, filenames, search terms and flag values never enter it. `--no-log` or `PROTON_NO_LOG` stops it being written ([Settings](/using/settings/#the-diagnostic-log)).
+
+**The ID cache**, one file per profile, mode `0600`, holds the IDs your listings showed with the subject, name or address beside each, names of Pass items included. It is not encrypted. `--no-id-cache` or `PROTON_NO_ID_CACHE` keeps none ([Settings](/using/settings/#the-id-cache)).
 
 **The local index**, mode `0600`, exists only after `proton index create` and holds a copy of what it indexed: for mail, every message with its subject, its addresses and its body as text; for Drive, the tree and the text of your text files up to 1 MB each. It is encrypted with AES-256-GCM under a key of its own, and that key is encrypted and signed to your account’s keys, so **ending the session** makes a leaked copy unreadable the same way it does the session file. `proton index delete` removes it ([Local index](/local-index/)).
 
@@ -4023,10 +4026,10 @@ Each occurrence of a recurring event is listed on its own day, with a reference 
 $ proton calendar events list --after 2026-04-20 --before 2026-04-27
 ID                         DATE        TIME     DURATION  TITLE           LOCATION
 ─────────────────────────  ──────────  ───────  ────────  ──────────────  ────────
-4f2a1b9c@2026-04-20T09:00  2026-04-20  09:00    15m       Standup         Meet
-7bd3e011                   2026-04-21  all day  1d        Public holiday
-4f2a1b9c@2026-04-22T10:30  2026-04-22  10:30    30m       Standup (long)  Meet
-4f2a1b9c@2026-04-27T09:00  2026-04-27  09:00    15m       Standup         Meet
+4f2a1b9c@2026-04-20T09:00  2026-04-20  09:00         15m  Standup         Meet
+7bd3e011                   2026-04-21  all day        1d  Public holiday
+4f2a1b9c@2026-04-22T10:30  2026-04-22  10:30         30m  Standup (long)  Meet
+4f2a1b9c@2026-04-27T09:00  2026-04-27  09:00         15m  Standup         Meet
 ```
 
 ## Create an event
@@ -4076,7 +4079,7 @@ proton calendar events update Dentist --color pacific
 
 Name one of the twenty accent colours or give its hex value. Anything else is refused, and the refusal prints the palette.
 
-An edit that says nothing about the colour leaves it alone, and a colour reaches exactly what the reference names: one occurrence takes its own, `--onwards` colours that one and every later one, and the series’ own reference colours all of it.
+An edit that says nothing about the colour leaves it alone, and a colour reaches exactly what the reference names: one occurrence takes its own, `--onwards` colours that one and every later one, and the series’ own reference colours every occurrence without a colour of its own.
 
 A colour cannot be taken away once an event has one - it can only be changed.
 
@@ -4086,7 +4089,7 @@ A colour per event is a paid feature. On a free account the colour is stored and
 
 [Section titled “Attendees”](#attendees)
 
-Proton users are added directly. External addresses get an emailed invitation.
+Proton users are added directly. External addresses get an emailed invitation, and [turning mail off](/using/confirmations/#turn-things-off) refuses an event that would send one.
 
 A bare address invites somebody as required, and `--attendee jane@example.com:optional` as optional. A value that is not an address, or a role other than `optional` or `required`, is refused before anything is sent.
 
@@ -4111,6 +4114,28 @@ Somebody outside Proton answers by email. Reading that email with `proton mail m
 
 An answer stays out of the event, with a note saying why, when it is about one occurrence, about another version of the event, or older than the answer already recorded. An answer from somebody who is not invited is left out too.
 
+### What guests are told
+
+[Section titled “What guests are told”](#what-guests-are-told)
+
+Guests outside Proton are emailed when you change an event’s title, place, description, times, recurrence, call or `--status`, and when you delete it or one date of it. Guests at Proton see the change in their own calendar. The result names everyone who is emailed:
+
+```console
+$ proton calendar events update "Design review" --location "Room 3"
+✓ Updated event "Design review", telling jane@example.com.
+$ proton calendar events delete "Design review"
+Would delete event "Design review", telling jane@example.com. This cannot be undone. Continue? [y/N] y
+✓ Deleted event "Design review", telling jane@example.com.
+```
+
+* A new time asks every guest to answer again, and so does a series that ends later. A new title, place or description keeps the answers.
+* In a series, an occurrence you had moved, renamed or otherwise changed for your guests gets an email of its own: an update when it changes with the series, a cancellation when it falls away.
+* A colour or a reminder is told to nobody, and neither is a value the event already had.
+* A cancellation is sent before anything is deleted or changed. When it cannot be sent, everything stays as it was.
+* Changing or deleting an event somebody else organizes emails nobody. To tell the organizer, [answer the invitation](#change-or-answer-one).
+
+`--dry-run` shows who would be emailed. With `--output json`, `emailed` lists the addresses.
+
 ### Proton Meet links
 
 [Section titled “Proton Meet links”](#proton-meet-links)
@@ -4126,7 +4151,7 @@ An event with an `--attendee` gets a link without `--meet` while `auto-add-meet-
 
 `events get` shows an event’s call as `Video call`, whichever service it is on. A listing never shows one.
 
-Only the organizer adds or removes a link, and an event holds one call. Changing an event keeps its link, and renaming it renames its meeting. Taking the link off a whole event deletes its meeting.
+Only the organizer adds or removes a link, and an event holds one call. Changing an event keeps its link, and renaming it renames its meeting. Taking the link off a whole event deletes its meeting. An occurrence given a link of its own keeps it.
 
 A meeting made for an event is not among the ones `proton meet meetings list` shows. `proton meet meetings get` opens it by its whole link, as [Meet](/meet/) shows.
 
@@ -4241,13 +4266,38 @@ Dry run - would update event "Standup" and all 500 occurrences of it, now 2026-0
 
 ID                                DATE        TIME   DURATION  TITLE    LOCATION
 ────────────────────────────────  ──────────  ─────  ────────  ───────  ────────
-Fh3jAe…/9xL4pQ…@2026-04-16T09:00  2026-04-16  09:00  15m       Standup  Room 2
+Fh3jAe…/9xL4pQ…@2026-04-16T09:00  2026-04-16  09:00       15m  Standup  Room 2
 …
 ```
 
 A series with no end says so instead of giving a number.
 
 `--onwards` on the *first* occurrence is refused. Delete the series instead.
+
+`--onwards` is also refused for a series with guests. Change one date or the whole series, or end the series earlier with a rule that stops there:
+
+```bash
+proton calendar events update 4f2a1b9c --rrule "FREQ=WEEKLY;UNTIL=20260503T215959Z"
+```
+
+### Occurrences you changed on their own
+
+[Section titled “Occurrences you changed on their own”](#occurrences-you-changed-on-their-own)
+
+A change to the whole series also reaches the occurrences you changed before, except where one has a value of its own. Here one occurrence had been recoloured and another renamed:
+
+```console
+$ proton calendar events update 4f2a1b9c --title Daily
+✓ Updated event "Daily" and all 3 occurrences of it.
+$ proton calendar events list --after 2026-05-04 --before 2026-05-18
+ID                         DATE        TIME   DURATION  TITLE           LOCATION
+─────────────────────────  ──────────  ─────  ────────  ──────────────  ────────
+4f2a1b9c@2026-05-04T09:00  2026-05-04  09:00       15m  Daily
+4f2a1b9c@2026-05-11T09:00  2026-05-11  09:00       15m  Daily
+4f2a1b9c@2026-05-18T09:00  2026-05-18  09:00       15m  Standup (long)
+```
+
+Moving the series, or giving it another pattern with `--rrule`, drops these changes and brings cancelled occurrences back. `update` lists them and asks first. A rule that only ends the series earlier or later keeps them.
 
 ## Reminders
 
@@ -4717,7 +4767,9 @@ proton calendar events create --title 'Coffee' --start 2026-11-03T15:00 --attend
 
 Delete events.
 
-A reference that names one occurrence of a recurring event deletes only that occurrence. Add –onwards to delete it and every later one, or drop the @ part of the reference to delete the whole series.
+A reference that names one occurrence of a recurring event deletes only that occurrence. Add –onwards to delete it and every later one, or drop the @ part of the reference to delete the whole series. A series with guests takes no –onwards: `events update --rrule` ends it earlier.
+
+Guests outside Proton are emailed a cancellation first. When it cannot be sent, the event stays.
 
 ```plaintext
 proton calendar events delete REF...
@@ -4868,9 +4920,13 @@ Anything you do not mention is left alone, including the reminders and the recur
 
 –start takes a day, which moves the event and leaves its time of day alone, or a day and a time, which gives an all-day event a time of day and makes it last what the calendar says a new event lasts. –all-day takes the time of day away again; –all-day=false is the other direction and needs a –start saying which time.
 
-A reference that names one occurrence of a recurring event changes only that occurrence. Add –onwards to change it and every later one, or drop the @ part of the reference to change the whole series, which –dry-run will show you before you do. With –onwards, the new series’ reference is printed.
+A reference that names one occurrence of a recurring event changes only that occurrence. Add –onwards to change it and every later one, or drop the @ part of the reference to change the whole series, which –dry-run will show you before you do. With –onwards, the new series’ reference is printed. A series with guests takes no –onwards.
 
-Moving a whole series, or changing its –rrule, drops the changes made to single occurrences, and –onwards drops those from that occurrence on. Either asks first, or takes –yes. Cancelled occurrences stay cancelled across –onwards. –rrule changes a series, so it needs the whole series or –onwards.
+Guests outside Proton are emailed about a change to anything but the color and the reminders.
+
+A change to a whole series also reaches the occurrences changed on their own, except where one has a value of its own.
+
+Moving a whole series, or giving it another pattern with –rrule, drops the changes made to single occurrences, and –onwards drops those from that occurrence on. Either asks first, or takes –yes. A rule that only ends the series earlier or later keeps them. Cancelled occurrences stay cancelled across –onwards. –rrule changes a series, so it needs the whole series or –onwards.
 
 –meet gives the event a Proton Meet link, printed below the confirmation. –no-meet takes it off and deletes its meeting, except on one occurrence or with –onwards, where the series keeps the meeting.
 
@@ -5476,13 +5532,60 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Adding a version section here is what publishes a release, so this file is the one place a version is decided: see [Releases](https://github.com/roman-16/proton-cli/blob/main/CONTRIBUTING.md#releases). Versions that shipped before this file existed are on the [releases page](https://github.com/roman-16/proton-cli/releases).
 
+## \[5.12.0] - 2026-12-31
+
+[Section titled “\[5.12.0\] - 2026-12-31”](#5120---2026-12-31)
+
+### Highlights
+
+[Section titled “Highlights”](#highlights)
+
+* **Guests stay up to date** - when you change or delete an event, `calendar events update` and `delete` email the guests outside Proton and name who was told.
+* **Send only what you approved** - `mail drafts send --if-version` sends a draft only while it is still the version you read, and a draft that already went out is refused instead of sent again.
+* **Turn an app off completely** - a `deny` in your confirmation policy also covers what other commands do in that app, so turning mail off stops event invitations too.
+* **No record of what you looked at** - `--no-id-cache` keeps the subjects and names your listings show off this computer.
+
+### Added
+
+[Section titled “Added”](#added)
+
+* `mail drafts send --if-version` sends a draft only while it is still at that version. `mail messages get` shows a draft’s version.
+* `--no-id-cache`, `no-id-cache` in the config file and `PROTON_NO_ID_CACHE` keep no record of the IDs, subjects and names a listing showed. IDs then print in full.
+* `emailed` in the JSON of `calendar events update` and `delete` lists the guests who were emailed. `--dry-run` shows them too.
+
+### Changed
+
+[Section titled “Changed”](#changed)
+
+* **Breaking.** `calendar events update` and `delete` email guests outside Proton about every change to an event’s title, place, description, times, recurrence, call or status, and about its deletion.
+* **Breaking.** `--onwards` on `calendar events update` and `delete` is refused for a series with guests. Change one occurrence or the whole series instead.
+* **Breaking.** `mail drafts send` exits `4` instead of `3` for a message that was already sent or scheduled.
+* **Breaking.** A `deny` in the confirmation policy also covers what a command does in another app. With mail off, an event with a guest outside Proton is refused, and with an app off, `account export` and `index` leave it out.
+* **Breaking.** Under a policy that asks about changes, `drive sync watch` asks before it starts. Pass `--yes` where it runs as a service.
+* `calendar events update` on a whole series also changes the occurrences edited on their own, except where one has a value of its own.
+* `calendar events update --rrule` keeps cancelled and edited occurrences, and asks nothing, when the series only ends earlier or later.
+* A rate limit longer than 2 minutes stops the run at once and says when to try again.
+
+### Fixed
+
+[Section titled “Fixed”](#fixed)
+
+* `calendar events update --rrule` could not make a series end later.
+* Changing one occurrence lost its guests’ answers, and moving an event kept answers given for the old time.
+* A colour or reminder set on one occurrence was passed on to guests at Proton as a change.
+* Invitations and answers to them were sent from your default address instead of the one the event belongs to.
+* `pass trash restore` did not find an item by its name, alias or website.
+* `index create`, `index update` and `account login` asked for confirmation only after the work was done.
+* A long mail listing could skip a message when others were moved or deleted while it ran.
+* `mail messages get --dry-run --output json` printed two JSON documents for a guest’s answer to an invitation.
+
 ## \[5.11.0] - 2026-12-28
 
 [Section titled “\[5.11.0\] - 2026-12-28”](#5110---2026-12-28)
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed)
+[Section titled “Fixed”](#fixed-1)
 
 * Signing in with a security key, or registering another, failed on Linux and macOS when the key accepts fewer credentials at once than the account has keys.
 * IDs that begin with `--` were read as flags.
@@ -5493,7 +5596,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-1)
+[Section titled “Fixed”](#fixed-2)
 
 * `drive sync watch` failed on a profile that had never synced a folder, instead of waiting for the first one.
 
@@ -5503,14 +5606,14 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights)
+[Section titled “Highlights”](#highlights-1)
 
 * **Folder sync** - `drive sync` keeps a folder on this computer and a Drive folder the same both ways, continuously with `drive sync watch` or once per `drive sync apply`. A file changed on both sides is kept twice, and deletions go to a trash on the other side.
 * **Speed caps** - `--upload-limit` and `--download-limit`, or the same keys in the config file, cap how fast any command uploads and downloads.
 
 ### Added
 
-[Section titled “Added”](#added)
+[Section titled “Added”](#added-1)
 
 * `drive sync create`, `list`, `get`, `update` and `delete` set up which folders on this computer stay in sync with which Drive folders, and what each leaves out.
 * `drive sync apply` syncs every folder once, and exits `3` when a folder is gone, `5` when Proton or the network failed and `4` when another run had a folder.
@@ -5519,13 +5622,13 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed)
+[Section titled “Changed”](#changed-1)
 
 * Downloaded and exported files get the permissions a new file gets in that folder instead of being readable only by you, `pass export` and `account keys export` included. A file written over keeps its own.
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-2)
+[Section titled “Fixed”](#fixed-3)
 
 * An upload stopped part way left its name taken, so uploading the file again was refused although no file showed.
 
@@ -5535,7 +5638,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-1)
+[Section titled “Highlights”](#highlights-2)
 
 * **Know whether a change happened** - a change that reached Proton without an answer exits `9`, and a send that ends that way keeps the message instead of deleting what may already have gone out.
 * **Recurring events keep your changes** - `calendar events update --onwards` keeps cancelled dates cancelled and counts a new `COUNT` from the split, and an edit to a whole series names the single-occurrence changes it drops and asks first.
@@ -5543,7 +5646,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-1)
+[Section titled “Added”](#added-2)
 
 * Exit code `9`: the change may or may not have happened. Check before running it again.
 * `--dry-run` on `mail messages send`, `reply` and `forward` and on `mail drafts create` and `send` lists the sending address and every recipient. `--output json` carries `from`, `to`, `cc` and `bcc`.
@@ -5552,7 +5655,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-1)
+[Section titled “Changed”](#changed-2)
 
 * **Breaking.** A change that may have reached Proton without an answer exits `9` instead of `5`. A script retrying on `5` no longer sends it twice.
 * **Breaking.** `calendar events update` asks before dropping changes made to single occurrences of a series. Pass `--yes` in a script.
@@ -5565,7 +5668,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-3)
+[Section titled “Fixed”](#fixed-4)
 
 * A send whose answer was lost deleted the message, which may already have gone out, so running it again sent it twice.
 * A send Proton refused inside a successful answer was reported as sent.
@@ -5600,14 +5703,14 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-2)
+[Section titled “Changed”](#changed-3)
 
 * The Nix flake installs the newest signed release instead of building `main`.
 * The AUR package no longer lists GTK and WebKit as optional dependencies.
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-4)
+[Section titled “Fixed”](#fixed-5)
 
 * Signing in and password prompts use Proton’s current sign-in requests, so they keep working once Proton retires the deprecated ones.
 * Calendar settings, the default calendar and the defaults new events take use Proton’s current calendar settings requests, so they keep working once Proton retires the old one.
@@ -5624,20 +5727,20 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-2)
+[Section titled “Highlights”](#highlights-3)
 
 * **Short IDs from anywhere** - a short ID copied from another machine resolves for contacts, calendar events, Pass vaults and items, labels and the rest. Messages, conversations, Drive items, Pass folders and meetings still need a listing on this machine first.
 * **No silent cuts** - a bulk verb that stops at `--limit` says more may exist, naming more references than `--limit` is refused, and a listing too long to read whole fails instead of answering short.
 
 ### Added
 
-[Section titled “Added”](#added-2)
+[Section titled “Added”](#added-3)
 
 * `"limited": true` in the JSON of a bulk verb that stopped at `--limit`, beside a note on screen that more may exist.
 
 ### Changed
 
-[Section titled “Changed”](#changed-3)
+[Section titled “Changed”](#changed-4)
 
 * **Breaking.** On mail, `--older-than` and `--newer-than` match the exact moment instead of whole days, as on Drive and Pass.
 * **Breaking.** Naming more references than `--limit` is refused before anything runs. Raise `--limit`, or pass `0`.
@@ -5647,7 +5750,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-5)
+[Section titled “Fixed”](#fixed-6)
 
 * `mail drafts delete` permanently deleted any message whose full ID it was given, not only a draft. It refuses a message outside Drafts now, and `mail messages unschedule` one outside Scheduled.
 * `mail messages list --limit 0` and other listings longer than 1000 pages answered short as if complete. They fail now.
@@ -5663,14 +5766,14 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-3)
+[Section titled “Highlights”](#highlights-4)
 
 * **Pass the `id` back** - in `--output json`, every record’s `id` is what its commands take, the same as the ID column, so `.id` from one command goes straight into the next. Several fields were renamed to `id` for it.
 * **Pass items field by field** - `--secret-file` fills a login’s note, username and email from a file or stdin, exactly as written, and `pass items update --clear-note` and its siblings take any field off.
 
 ### Added
 
-[Section titled “Added”](#added-3)
+[Section titled “Added”](#added-4)
 
 * `pass items update --clear-note`, `--clear-totp-uri` and a `--clear-` flag for every other field, and `--clear-field NAME` for a custom field.
 * `pass trash list`, `trash restore` and `trash empty --vault`, which reach a hidden vault’s trash too.
@@ -5681,7 +5784,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-4)
+[Section titled “Changed”](#changed-5)
 
 * **Breaking.** The JSON field holding a record’s reference is `id`: a vault’s `share_id`, the `link_id` of a Drive item, photo, album, trashed item and Pass secure link, a Drive invitation’s `invitation_id`, a passkey’s `key_id`, a watched address’s `address_id` and a session’s `uid`. Read `.id` where scripts read the old names.
 * **Breaking.** A calendar event’s `id` is `CALENDAR/EVENT`, with `@` and the start for one occurrence, and the event’s own ID moved to `event_id`.
@@ -5698,7 +5801,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-6)
+[Section titled “Fixed”](#fixed-7)
 
 * `pass items create` and `items update` ignored a field the item’s type does not have, such as a password on a note, and reported success. They refuse it now.
 * `pass items list`, `aliases list`, `folders list`, the trash commands, `pass export` and `account export` left out a vault they could not read without a word. They warn that the answer is short now, and fail when Proton does not answer.
@@ -5713,14 +5816,14 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-5)
+[Section titled “Changed”](#changed-6)
 
 * **Breaking.** The published `openapi.yaml` gives every operation an ID of its own: operations that shared one carry their app or their item, such as `calendarAcceptInvitation` and `getPassShareByShareId`. Regenerate anything built from the spec.
 * The published `openapi.yaml` documents 119 more operations, among them delegated access, personal access tokens, payments and Proton VPN for business.
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-7)
+[Section titled “Fixed”](#fixed-8)
 
 * Every command that opens a share link, by `--link` or as a link saved with `drive shared add`, failed with `The link does not exist any more, or has expired.` Proton retired the endpoint behind it.
 * Request bodies in the published `openapi.yaml` listed the arguments of the function that builds a request rather than the fields it sends, and 102 listed none.
@@ -5731,21 +5834,21 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-4)
+[Section titled “Highlights”](#highlights-5)
 
 * **Signing out ends the session** - `account logout` and `account profiles delete` end the session at Proton, so a copy of the session file stops working too.
 * **Signed releases** - `proton update` installs only a release signed with the key that signs the APT repository, and each release carries `checksums.txt.sig` for checking a download by hand.
 
 ### Added
 
-[Section titled “Added”](#added-4)
+[Section titled “Added”](#added-5)
 
 * `checksums.txt.sig` on every release, a signature over `checksums.txt` from the key that signs the APT repository.
 * `account logout --local` and `account profiles delete --local` remove a session from this machine only, leaving it valid at Proton.
 
 ### Changed
 
-[Section titled “Changed”](#changed-6)
+[Section titled “Changed”](#changed-7)
 
 * **Breaking.** `account logout` ends the session at Proton instead of only removing it from this machine, and `--revoke` is gone. When Proton cannot be reached, the profile keeps its session and the command fails. Remove `--revoke` from scripts that pass it.
 * `account profiles delete` ends the profile’s session at Proton before removing it.
@@ -5757,7 +5860,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-8)
+[Section titled “Fixed”](#fixed-9)
 
 * A renewed session that could not be saved was lost without a word, and the next command failed with an expired session. It now warns that the next command will need a new sign-in.
 * Commands sharing a profile could renew its session at the same moment, and one would fail with an expired session. They now take turns.
@@ -5778,21 +5881,21 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-5)
+[Section titled “Highlights”](#highlights-6)
 
 * **See who is coming** - `calendar events get` shows each attendee’s answer. Answers that guests outside Proton send by email are recorded when you read them with `mail messages get`.
 * **A copy that keeps what you delete** - `account export` keeps the events, contacts and Pass items you delete in Proton, so putting the copy back brings them back.
 
 ### Added
 
-[Section titled “Added”](#added-5)
+[Section titled “Added”](#added-6)
 
 * `calendar events get` shows each attendee’s answer: `accepted`, `tentative`, `declined` or `pending`.
 * `mail messages get` and `mail conversations get` record an answer to an invitation you sent on your event. `--dry-run` shows the answer without recording it.
 
 ### Changed
 
-[Section titled “Changed”](#changed-7)
+[Section titled “Changed”](#changed-8)
 
 * **Breaking.** `attendees` in the JSON of `calendar events get` and `events list` holds objects with `answer`, `email` and `role` instead of addresses with `:optional` after them. Read the address from `.attendees[].email`.
 * **Breaking.** `account export` refuses a locked Pass archive when it runs without the passphrase the archive was locked with, instead of replacing the archive. Move the archive away to start one with a new passphrase.
@@ -5801,7 +5904,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-9)
+[Section titled “Fixed”](#fixed-10)
 
 * `calendar events list --keyword` with a calendar index stopped finding an event that changed after the index was made.
 
@@ -5817,14 +5920,14 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-6)
+[Section titled “Highlights”](#highlights-7)
 
 * **A copy of your whole account** - `account export --dest-dir DIR` writes your mail, files, photos, calendars, contacts and Pass into one directory. Running it again continues a run that stopped, or brings the copy up to date.
 * **Folder downloads you can resume** - running `drive items download --recursive` again skips what already arrived, and every Drive download keeps the modification time it has in Drive.
 
 ### Added
 
-[Section titled “Added”](#added-6)
+[Section titled “Added”](#added-7)
 
 * `account export --dest-dir DIR` writes the account to a directory: mail as `.eml` files that Proton’s Mail Export Tool restores, Drive files, computers and photos, a `.ics` per calendar you own, `contacts.vcf` and the Pass archive. Running it again fetches only what is missing or changed, and naming apps such as `mail drive` exports only those.
 * `calendar events export --all` exports every event, in a file named after the calendar.
@@ -5832,7 +5935,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-8)
+[Section titled “Changed”](#changed-9)
 
 * `drive items download --recursive` skips a file already there with the size and modification time it has in Drive, and refuses one that differs before downloading anything. `--force` still downloads everything.
 * `drive items download` and `drive photos download` give each file the modification time it has in Drive.
@@ -5844,14 +5947,14 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-7)
+[Section titled “Highlights”](#highlights-8)
 
 * **Proton Meet** - `meet meetings` schedules, moves and deletes your meetings, and `meet rooms` keeps rooms and your personal room. Each prints the link people join by.
 * **Meet links on calendar events** - `calendar events create --meet` gives an event a Proton Meet link, and events with guests get one by default, as in Proton’s apps. Editing an event keeps the link it has.
 
 ### Added
 
-[Section titled “Added”](#added-7)
+[Section titled “Added”](#added-8)
 
 * `meet meetings` lists, shows, schedules, moves, renames and deletes Proton Meet meetings. `get` and `create` print the link; a listing never does.
 * `meet rooms` lists, shows, creates, renames and deletes rooms, and `rooms rotate personal` gives your personal room a new link, once every 24 hours.
@@ -5861,7 +5964,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-9)
+[Section titled “Changed”](#changed-10)
 
 * **Breaking.** `calendar events create` with an `--attendee` gives the event a Proton Meet link while `auto-add-meet-links` is on, which is Proton’s default. `--no-meet` leaves it out.
 * **Breaking.** An event’s description in `calendar events get`, `events list` and their JSON leaves out the join instructions of its video call. Read the link from `video_call.url` in `events get`.
@@ -5878,7 +5981,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-10)
+[Section titled “Fixed”](#fixed-11)
 
 * `calendar events update` dropped an event’s Proton Meet or Zoom link, and anything else another app had stored on it.
 * An invitation its organizer cancelled read as `confirmed`, and `calendar reminders` still raised it.
@@ -5889,14 +5992,14 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-8)
+[Section titled “Highlights”](#highlights-9)
 
 * **Pass folders** - `pass folders` makes, renames and deletes folders inside a vault. `items create --folder` and `items move --into` file items in them, and `items list --folder` shows what one holds.
 * **Choose where a login fills in** - `--url` on `pass items create` and `update` takes a rule in front of an address, such as `never:` or `exact-url:`, and `items get` shows each one.
 
 ### Added
 
-[Section titled “Added”](#added-8)
+[Section titled “Added”](#added-9)
 
 * `pass folders` lists, creates, renames and deletes folders inside a vault, each named by its path from the vault: `Personal/Banking`. Making, renaming and filling folders needs a paid Pass plan.
 * `pass items create --folder` puts a new item in a folder, and `pass items move --into` takes a folder as well as a vault.
@@ -5907,7 +6010,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-10)
+[Section titled “Changed”](#changed-11)
 
 * `pass items get` and its JSON show each URL with its rule in front, the way `--url` takes it, so a URL Pass never fills on reads `never:https://…`.
 * `pass export` writes each vault’s folders and the folder each item is in.
@@ -5915,7 +6018,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-11)
+[Section titled “Fixed”](#fixed-12)
 
 * Pass items in a folder were left out of every listing as items that could not be decrypted, and could not be read, edited, moved, shared or exported.
 * `pass import` of a Proton Pass CSV dropped each URL’s rule, so a URL meant never to fill filled everywhere.
@@ -5926,7 +6029,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-11)
+[Section titled “Changed”](#changed-12)
 
 * Building from source needs Go 1.27 or newer.
 
@@ -5938,7 +6041,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-12)
+[Section titled “Fixed”](#fixed-13)
 
 * Files uploaded to Drive, attached to mail or added to Pass items were typed from the system’s own list of file types, so on a system without one most were stored as `application/octet-stream` and the Drive index skipped their text. They get the type Proton’s web client gives them, on every system.
 
@@ -5954,7 +6057,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-9)
+[Section titled “Highlights”](#highlights-10)
 
 * **Sign in without typing a password** - `account login --qr` prints a code that a device already signed in approves, and `account sessions create` approves one from here, so a machine reached over SSH never sees your password.
 * **The rest of Proton’s security pages** - `account keys` manages the keys of your addresses, `account settings emergency-access` and `recovery-contacts` choose who can help you back in, `account breaches` is Dark Web Monitoring, and `account delete` closes the account.
@@ -5963,7 +6066,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-9)
+[Section titled “Added”](#added-10)
 
 * `account login --qr` signs in by approving a code on a device that already holds a session, with nothing typed here, and `account sessions create CODE` is the approving side.
 * `account keys` lists, shows, exports, creates, imports and deletes the keys of your account and addresses, and `keys update` moves the primary or marks a key obsolete or compromised. Every change asks for your password, even signed in.
@@ -5999,7 +6102,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-12)
+[Section titled “Changed”](#changed-13)
 
 * **Breaking.** `contacts keys pin` and `unpin` are `contacts keys trust` and `untrust`, and report `trusted` and `untrusted`. Their `--scheme` and `--no-encrypt` are `contacts emails update --scheme` and `--encrypt off`, and `contacts keys list` drops ENCRYPT and SCHEME.
 * **Breaking.** Contact JSON carries `nicknames`, `organizations`, `job_titles`, `roles`, `notes`, `languages` and `timezones` lists in place of `nickname`, `org`, `title`, `role`, `note`, `language` and `timezone`.
@@ -6037,7 +6140,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-13)
+[Section titled “Fixed”](#fixed-14)
 
 * Changing your default address made `account login --user` with the old one exit `4` until the profile was signed out, and could break every command that asks for your password again. Any of the account’s addresses resumes the session.
 * `account login --dry-run` signed in for real. It previews and changes nothing.
@@ -6067,7 +6170,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Highlights
 
-[Section titled “Highlights”](#highlights-10)
+[Section titled “Highlights”](#highlights-11)
 
 * **Your account’s own security settings** - the password, two-password mode, an authenticator app, security keys, and recovery by email, phone or phrase are set from `proton account settings`, and `proton account security-log` reads Proton’s record of the sign-ins. Every write reads its secrets from files, so an unattended script can make the change.
 * **Search inside your files** - `drive items list --keyword` matches what your text files say, not only what they are called, once `proton index create drive` has read them.
@@ -6076,7 +6179,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-10)
+[Section titled “Added”](#added-11)
 
 * `account settings` reaches what Proton’s security page does: `password set`, `second-password` for two-password mode, `two-factor` for an authenticator app, and `recovery-email`, `recovery-phone` and `recovery-phrase`. Each proves your current password and reads every secret from a file, so an unattended run can make the change; recovery codes and a recovery phrase are shown once and kept nowhere.
 * `account settings security-keys` registers a security key you plug in, renames it and removes it. Registering one used to mean going to the browser.
@@ -6090,7 +6193,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-13)
+[Section titled “Changed”](#changed-14)
 
 * **Breaking.** A listing’s JSON key is one word, so `pass breaches list --output json` keys its rows under `watched_addresses` rather than `watched addresses`. Every other collection is unaffected.
 * **Breaking.** `pass settings domains list --output json` rows carry `status`, `id`, `aliases` and `created` in place of `mx_verified`.
@@ -6101,7 +6204,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-14)
+[Section titled “Fixed”](#fixed-15)
 
 * `account keys reactivate --recovery-phrase` failed with `Path not found`. Those endpoints answer at Proton’s account host, and the CLI was asking the host Mail is served from.
 * Proton temporarily limiting an account exited `4`, which a script reads as an ambiguous reference. It exits `5`, the code to wait and retry on.
@@ -6112,7 +6215,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-15)
+[Section titled “Fixed”](#fixed-16)
 
 * A calendar this account cannot open stopped taking in changes after the first one, so a search over it answered as of the build. It keeps up now, each event indexed by the day and time Proton keeps in the clear.
 * `index list` counted a calendar’s unreadable events again every time the calendar was read, so the number grew past what the index holds. It counts what is in the index.
@@ -6123,7 +6226,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-16)
+[Section titled “Fixed”](#fixed-17)
 
 * A message that arrived or was edited while its body could not be fetched was missing from every indexed listing until the mailbox was read again. It is indexed by its envelope, and the next run fetches the body.
 * A page of changes the index could not apply was skipped for good - by `index watch`, and on disk by `index update` for a calendar. It is asked for again.
@@ -6141,14 +6244,14 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-14)
+[Section titled “Changed”](#changed-15)
 
 * Mail is indexed in two passes: every message first, then the bodies newest first. A filtered listing such as `--unread`, `--from` or `--after` is answered from the index minutes into a build rather than after the hours the bodies take, and a `--keyword` search says how many bodies it has read while the rest arrive. `index list` names both counts, and `--output json` carries `bodies`.
 * `index watch` finishes a build that was interrupted, and reads an app again where Proton could not say what changed. It still indexes nothing that has no index.
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-17)
+[Section titled “Fixed”](#fixed-18)
 
 * Downloading from or uploading into a share link failed with `Path not found`. Proton retired the endpoints behind `--link` and `--shared`.
 * An index went on reporting itself complete after Proton could not describe what had changed, silently missing whatever happened in the gap. `index create` and `index update` read the app again and take out what is gone, and a search says the index has fallen behind until they do.
@@ -6166,13 +6269,13 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-11)
+[Section titled “Added”](#added-12)
 
 * `proton index` keeps an encrypted copy of your mail, files and events under `~/.config/proton-cli/index/`, and a search reads it once it exists: `--keyword` reaches message bodies, `--from` and `--to` match display names, a Drive `--pattern` is answered without opening every folder, and an event is found by what it says. A build can be stopped and resumed, `index update` and `index watch` keep it current, and `index delete` takes it off the machine. Proton’s search operators stop applying to an indexed search, which matches every term literally.
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-18)
+[Section titled “Fixed”](#fixed-19)
 
 * `calendar events list` and `events export` take any date range. Proton refuses a window wider than a few months, so a semester failed outright; the range is fetched six weeks at a time and the answers joined.
 * A calendar that cannot be read is reported under the listing or export rather than leaving it short without a word, and an export says which events it could not decrypt.
@@ -6185,7 +6288,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-15)
+[Section titled “Changed”](#changed-16)
 
 * **Breaking.** A calendar listing given one end of its range takes the other 30 days away from it, rather than always ending 30 days from today. `calendar events list --after 2027-01-01` lists that January instead of nothing, and `--after 2020-01-01` lists January 2020 rather than everything since. `events export` and `reminders list` read the same way.
 * **Breaking.** A mail listing refuses `--before` earlier than `--after`, as a calendar listing already did. It used to return an empty listing and exit `0`.
@@ -6193,7 +6296,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-19)
+[Section titled “Fixed”](#fixed-20)
 
 * `calendar events list` and `events export` said to narrow the range with `--start` and `--end`; the flags are `--after` and `--before`. All three calendar listings now state their default range as well.
 * `mail messages reply --help` described `--all`; the flag is `--everyone`.
@@ -6211,7 +6314,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-12)
+[Section titled “Added”](#added-13)
 
 * `pass breaches` watches an address for leaks: the account’s own addresses and the hide-my-email aliases in your vaults are listed beside each other, and an address you own elsewhere can be added, verified, paused and removed. `pass items list --risk compromised|missing-2fa|reused|weak` is the password half; only `compromised` reaches the network, sending six characters of a password’s SHA-1 and never the password.
 * `drive items share add` and `pass vaults|items share add` take an address with no Proton account. Proton emails an invitation, `share get` says who is ready, and `share confirm` hands the key over once they have joined. `update`, `remove` and `resend` reach the held offers too.
@@ -6220,7 +6323,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-16)
+[Section titled “Changed”](#changed-17)
 
 * **Breaking.** One name per idea across the tree: `--page-size` is `--limit`, `--edit` is `--access viewer|editor`, `--move-to` is `--into`, `--plain` is `--html=false`, `--message` on `mail settings autoreply set` is `--body`, `--clear-catch-all` is `--catch-all none`, and `update`’s `--check` and `--reinstall` are `--dry-run` and `--force`.
 * **Breaking.** A Pass vault’s `--icon` and `--color` take Pass’s names rather than numbers: `--icon star --color teal`.
@@ -6237,7 +6340,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-20)
+[Section titled “Fixed”](#fixed-21)
 
 * A listing the CLI pages itself answers whole unless a page is asked for. `pass aliases list` reported fewer aliases than the account holds, which read as a short answer rather than a wrong one.
 * `curl … | sh -s -- --help` prints the help instead of failing with an awk error - the one flow the script’s own header documents.
@@ -6250,7 +6353,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-13)
+[Section titled “Added”](#added-14)
 
 * `pass import` reads exports from sixteen password managers, and `--manager` names which one wrote the file. `pass export --format csv|json` writes the two flat shapes beside the archive.
 * Files go on a Pass item with `--attach` and `--detach`, and `pass items attachments` lists, downloads, renames and restores them. They need a paid Pass plan, and a backup carries them both ways.
@@ -6259,7 +6362,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-17)
+[Section titled “Changed”](#changed-18)
 
 * Data sealed to a key a password reset locked says so and names the remedy, instead of failing as a bug worth reporting.
 * A message that will not decrypt fails the read rather than printing `(decryption failed)` where the body goes. A thread drops that message and warns, an export keeps the armour, and a reply refuses rather than quoting ciphertext.
@@ -6269,7 +6372,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-21)
+[Section titled “Fixed”](#fixed-22)
 
 * A Pass backup restores with its dates, its trash and its alias addresses intact, and an export carries trashed items.
 * An archive too large to read says so, instead of being reported as a file some other password manager wrote.
@@ -6291,7 +6394,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-14)
+[Section titled “Added”](#added-15)
 
 * `drive items list`, `get` and `download` take `--link URL`, opening a public link somebody sent you - with no Proton account at all, if you have none. `drive shared add` keeps a link so `--shared REF` opens it later, and `shared remove` forgets one.
 * `--computer NAME` works inside a computer syncing through the Drive desktop app, and `--shared REF` inside an item somebody shared with you. A path still means what it always meant; the flag says which tree it is in.
@@ -6305,7 +6408,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-18)
+[Section titled “Changed”](#changed-19)
 
 * Forwarding one of your addresses outside Proton costs that address its end-to-end encryption. `forwarding create` says so before it acts, and taking the last one down turns encryption back on.
 * Every file uploaded to Drive now carries its own encrypted record of itself - size, block sizes, modification time and SHA-1 - so uploads report a checksum and other clients show the real modification date.
@@ -6318,7 +6421,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-22)
+[Section titled “Fixed”](#fixed-23)
 
 * Sending mail and creating Drive share links from an address that has ever accepted a forwarding. Everything leaving the address was encrypted to every key it holds, and a forwarding key carries no encryption key at all, so the send failed outright and told you to file a report. Affects any account whose address holds one, however the forwarding was accepted.
 * `mail settings forwarding create` was refused by Proton every time. The key it published was not shaped like the ones Proton’s own clients write.
@@ -6332,7 +6435,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-19)
+[Section titled “Changed”](#changed-20)
 
 * **Breaking.** `--page-size 0` on a mail listing returns the whole folder rather than the first 25, and a size above 150 is filled rather than cut short. Affects `mail messages list`, `mail conversations list` and `mail drafts list`.
 * **Breaking.** `--limit 0` on a mail bulk verb lifts the cap rather than acting on the first 25; the default is still 150.
@@ -6342,7 +6445,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-23)
+[Section titled “Fixed”](#fixed-24)
 
 * `pass items revisions list` and `revisions get` reached only an item’s 50 most recent revisions.
 
@@ -6352,7 +6455,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-15)
+[Section titled “Added”](#added-16)
 
 * `proton skill` prints the instructions an AI agent reads before using proton: what it is for, how to name things, which filters a listing takes, and to preview a change and ask before making it. It is written from the installed build, so it names exactly the commands you have. `--body-only` leaves the frontmatter off, for an agent that reads it as it runs rather than from a saved file.
 
@@ -6362,7 +6465,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-16)
+[Section titled “Added”](#added-17)
 
 * `calendar events create` and `update` take `--color`, giving one event a colour of its own by accent name or hex; `events get` reports it. It colours what the reference names: one occurrence, `--onwards` for that one and every later one, or the whole series. A colour can only be changed, never taken off, and Proton’s own apps draw a per-event colour only on a paid plan.
 * `calendar events export` carries an event’s own colour as a `COLOR` property, and `import` reads one back as the nearest of Proton’s twenty accents, so a round trip keeps it.
@@ -6371,7 +6474,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-20)
+[Section titled “Changed”](#changed-21)
 
 * **Breaking.** What you write decides whether a calendar event has a time of day. `events create --start 2026-07-01` needs `--all-day` to agree, and `--all-day` beside a time of day or a duration under a day is refused. `events update --start` with a bare day moves the event and keeps its time of day instead of dropping it to midnight; `--all-day=false` gives one back, with a `--start` saying which time.
 * **Breaking.** `--end` on an all-day event is the last day it runs through, not the midnight after it. A script that added a day to compensate now books one day too many.
@@ -6383,7 +6486,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-24)
+[Section titled “Fixed”](#fixed-25)
 
 * An all-day calendar event could not be given a time of day back: a `--start` naming one was accepted, discarded, and reported as a success.
 * Colour in a Windows console. Nothing there sets `TERM`, so every screen was drawn plain.
@@ -6396,7 +6499,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-25)
+[Section titled “Fixed”](#fixed-26)
 
 * `contacts create`, `update`, `import` and `merge` were refused with `Invalid PGP packets` on an account holding more than one user key. A contact card is now sealed to your primary user key alone, which is what Proton’s own clients send.
 * `contacts update` and `contacts merge` added a second copy of the address and of every pinned key each time they ran. `contacts export` and `contacts keys list` showed one copy per past edit; running `contacts update` on an affected contact once more clears it.
@@ -6408,13 +6511,13 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-17)
+[Section titled “Added”](#added-18)
 
 * `proton mail settings forwarding` hands mail arriving at one of your addresses to another Proton account, end-to-end encrypted: `list`, `get`, `create`, `delete`, `enable`, `disable`, `resend`. Accepting a forwarding somebody sent you is not built - that happens in a Proton client.
 
 ### Changed
 
-[Section titled “Changed”](#changed-21)
+[Section titled “Changed”](#changed-22)
 
 * An account or recipient using post-quantum encryption now works instead of exiting `8`. Signing in, sending, and sharing a calendar, file or vault all read Proton’s ML-DSA and ML-KEM keys. `proton` still never creates one.
 * Sharing with an address outside Proton exits `1` with a sentence naming the address, instead of `4` carrying Proton’s own error. Affects `calendar settings calendars share add`, `pass vaults share add` and `drive items share add`.
@@ -6429,7 +6532,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-26)
+[Section titled “Fixed”](#fixed-27)
 
 * Sharing with a Proton address whose key this build cannot read says so, instead of calling it an address outside Proton.
 * `proton report` carries the whole run. A report of a listing that made 750 requests held two lines. A run too large for an issue form is trimmed to its first and last records plus everything above debug between them, and says how many it left out; `--dest` writes all of it.
@@ -6441,14 +6544,14 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-18)
+[Section titled “Added”](#added-19)
 
 * Tab completion offers back what your listings showed: where a command takes a reference, the short ID and the subject, name or address beside it. It reads what this machine remembers rather than asking Proton, so a collection you have not listed yet offers nothing and says which listing would fill it.
 * Exit code `8` means the command reached a Proton feature this build does not implement. Nothing about the command was wrong, and neither a retry nor different arguments changes the answer.
 
 ### Changed
 
-[Section titled “Changed”](#changed-22)
+[Section titled “Changed”](#changed-23)
 
 * A short ID printed by a `get` resolves in the next command. Only what a listing showed was remembered before.
 * An account or recipient whose keys use post-quantum encryption says so and exits `8`. Signing in to such an account failed as a wrong password, and sending to one as an unreadable key.
@@ -6459,7 +6562,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-19)
+[Section titled “Added”](#added-20)
 
 * `proton report` prints what a bug report needs: the build, your settings and a redacted trace of the run that failed. It needs no account and no network. `--all` takes every run still kept, `--dest` writes a file to attach.
 * Every run records what it did to `~/.config/proton-cli/logs/`, one file per day, whatever `--log-level` says. Addresses, IDs and filenames are replaced by stand-ins before anything is written, so a log is safe to attach to an issue. The last 16 files are kept; `--no-log`, `PROTON_NO_LOG` or `no-log:` in the config file writes none.
@@ -6467,7 +6570,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-23)
+[Section titled “Changed”](#changed-24)
 
 * A crash prints one line pointing at `proton report` instead of a Go stack trace.
 * Refusals that arrived as bare text now say what to do: a pinned key that does not match the recipient’s, an inline attachment with no `--html`, a reply to a message with no reply address, an unknown `pass items create --type`, an alias in a Pass import, and a `--remind` that is not a warning time.
@@ -6475,7 +6578,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-27)
+[Section titled “Fixed”](#fixed-28)
 
 * A listing that cannot decrypt something says how many are missing instead of dropping them in silence, and `--output json` carries a `skipped` count.
 * “Failed to unlock any address keys.” now says which of four things went wrong, and the log records it per key.
@@ -6487,7 +6590,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-20)
+[Section titled “Added”](#added-21)
 
 * A config file. `~/.config/proton-cli/config.yaml` holds what you would otherwise retype on every command or export as its own variable - `output`, `profile`, `zone`, `quiet`, `log-level` and the rest - with a `per-profile:` section for narrowing one to an account. It does not exist until you write it, and a key it does not recognise is an error rather than a line quietly ignored. `--config` and `PROTON_CONFIG` read a different one.
 * A confirmation policy says what `proton` must stop for and what it must not do at all: `--confirm`, `PROTON_CONFIRM`, or `confirm:` in the config file, scoped as narrowly as one command. A denied command exits `6` and nothing answers it - not `--yes`, not `--dry-run`, not a `--confirm` on the command line. Nothing you can write makes `proton` less careful than it is with no configuration at all.
@@ -6505,7 +6608,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-24)
+[Section titled “Changed”](#changed-25)
 
 * **Breaking.** `--output` means the response format on every command. The commands that write bytes to disk take `--dest` and `--dest-dir` for where they go - every `download`, plus `mail messages export`, `contacts export`, `calendar events export` and `pass export`. A script passing a path to `--output` now fails, naming the three formats it accepts.
 * **Breaking.** A secret is never a flag value. `pass items create|update` no longer take `--password`, `--totp-uri`, `--totp-field`, `--hidden`, `--number`, `--cvv`, `--pin` or `--private-key`; use `--secret-file NAME=FILE`, `--secret-stdin NAME` or `--generate-password`. `drive items share link --password` is now `--link-password-file` / `--link-password-stdin`, with `--clear-link-password` to take one off. `--eo-password` on `mail messages send`, `reply`, `forward` and `drafts send` is now `--eo-password-file` / `--eo-password-stdin`.
@@ -6520,7 +6623,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-28)
+[Section titled “Fixed”](#fixed-29)
 
 * `drive trash list` shows everything `drive trash empty` deletes. Trashed photos sit on a volume of their own and were missing from the listing while `empty` destroyed them anyway, so the number you confirmed was not the number that went.
 * A filtered Drive command counts a folder and the files inside it once rather than twice - a folder is trashed, deleted, moved and copied whole - and names what Proton refused rather than reporting the count it hoped for.
@@ -6540,7 +6643,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-21)
+[Section titled “Added”](#added-22)
 
 * Signing in with a security key. An account with one is asked to touch it, and one that also has an authenticator app reaches for the key when the code prompt is answered with nothing. The same answer satisfies the re-authentication guarding `calendar settings calendars delete`, `mail messages expire` and `mail settings autoreply set`, which an account with only a key could not give before.
 * A CAPTCHA can be solved on any device. `proton` prints the page, opens it in your browser where it can, and waits while you solve it - here, on your phone, anywhere. A machine with no display signs in like any other.
@@ -6548,7 +6651,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-25)
+[Section titled “Changed”](#changed-26)
 
 * A CAPTCHA opens in your own browser rather than a window `proton` draws. Nothing to install on Linux: `libwebkit2gtk`, `libgtk-3` and `glib-networking` are no longer needed, the `.deb` and `.rpm` packages no longer depend on GTK or WebKit, and a `go install` build verifies exactly as a release binary does.
 
@@ -6564,7 +6667,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-22)
+[Section titled “Added”](#added-23)
 
 * Accounts in Proton’s two-password mode can be used at all: `account login` asks for the second password once the sign-in is through, or reads it from `--second-password-file` or `--second-password-stdin`. Such an account used to sign in and then fail on every key it tried to open.
 * `account settings get` says whether an account keeps the password that signs it in apart from the one that opens its data, as a `Two-Password Mode` row and as `two_password_mode`.
@@ -6572,7 +6675,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-26)
+[Section titled “Changed”](#changed-27)
 
 * A `--help` screen ends with a link to that command’s page instead of repeating the global flags, which are listed on `proton --help` alone.
 * A short ID starts after the dash an ID may begin with, so nothing a listing shortens can be read as a flag when it is pasted back. About one ID in sixty-four begins with one, and a short ID copied for such a thing before this release needs listing again.
@@ -6581,7 +6684,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-29)
+[Section titled “Fixed”](#fixed-30)
 
 * Installing an older version from the APT repository works again: it carries the last ten releases rather than only the newest, so `apt install proton-cli=2.8.0` and a rollback find something to install.
 * The key password kept with a session is a cache: one that has stopped opening the keys is worked out again instead of leaving a profile that decrypts nothing, which is what a password changed elsewhere used to leave behind. Signing in drops the one a previous session left, so `account get` no longer calls such a profile unlocked.
@@ -6593,19 +6696,19 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-23)
+[Section titled “Added”](#added-24)
 
 * Messages say which thread they belong to: `conversation_id` is on every message under `--output json` and `--output yaml`, from `mail messages list`, `watch` and `get`. Acting on the whole thread no longer costs a second lookup.
 
 ### Changed
 
-[Section titled “Changed”](#changed-27)
+[Section titled “Changed”](#changed-28)
 
 * `calendar reminders list` and `calendar reminders watch` report the event a reminder warns about in full - its location, description, attendees and the rest sit on the row beside `fires`, `remind` and `says`. `reminders list` gains a `LOCATION` column, so a script reading that text output by column position will shift.
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-30)
+[Section titled “Fixed”](#fixed-31)
 
 * Signing in survives a bad moment at Proton’s edge: a 502 or a dropped connection is waited out and asked again, instead of coming out as a complaint about JSON and exit `1`. Only what spends nothing is ever asked twice - a two-factor code least of all.
 * A sign-in refused for a wrong password or two-factor code exits `2`, and one that outlasts the waiting - a rate limit included - exits `5`, so a scheduled job can tell “fix the password” from “come back later”.
@@ -6616,7 +6719,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-24)
+[Section titled “Added”](#added-25)
 
 * `mail messages watch` prints a line the moment a message arrives and stays attached until you stop it. Without `--folder` it covers the inbox and every folder set to notify, and a thread coming back from snooze counts as arriving.
 * `calendar reminders list` says which reminders fall due between two dates, and `calendar reminders watch` prints each one at the second it is due. When a reminder fires is Proton’s own answer, so an all-day event reminds at the hour its calendar chose rather than at midnight.
@@ -6625,7 +6728,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-28)
+[Section titled “Changed”](#changed-29)
 
 * `mail settings folders list` shows a `NOTIFY` column, and a folder carries `notify` in JSON. A script reading that text output by column position will shift.
 
@@ -6635,7 +6738,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-25)
+[Section titled “Added”](#added-26)
 
 * Calendar sharing: `calendar settings calendars share add|list|remove` hands a calendar to another Proton account, and `calendar invitations list|accept|decline` is the other side of it.
 * `calendar settings calendars create --url` subscribes to a calendar published elsewhere, and `calendar settings calendars get` shows one in full.
@@ -6665,7 +6768,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-29)
+[Section titled “Changed”](#changed-30)
 
 * **Breaking.** `mail messages search` and `mail conversations search` are gone. `mail messages list` and `mail conversations list` take the same filters; they were always one request to Proton.
 * **Breaking.** `drive folders create` is now `drive items create`, and `drive share ...` is now `drive items share ...`. Update any scripts that call them.
@@ -6673,7 +6776,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-31)
+[Section titled “Fixed”](#fixed-32)
 
 * `contacts create` reports Proton’s refusal instead of exiting `0` having written nothing. Proton answers inside a successful response, and only the response was being read.
 * `contacts groups add` puts every one of a contact’s addresses in the group, as it always said it would, and `--email` acts on the address you named rather than one that happens to belong to another contact.
@@ -6686,7 +6789,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-26)
+[Section titled “Added”](#added-27)
 
 * An install no package manager owns says when a release lands: once a day, under the command’s own output. `PROTON_NO_UPDATE_CHECK=1` ends it, and a package-managed copy, a pipe and `--quiet` never see it.
 * `proton changelog` says what a release changed, including one you have not installed. `--since` and `--until` cover the ground between two.
@@ -6694,13 +6797,13 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-30)
+[Section titled “Changed”](#changed-31)
 
 * `update --dry-run` and `uninstall --dry-run` no longer ask you to sign in: they change this machine, not your account.
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-32)
+[Section titled “Fixed”](#fixed-33)
 
 * Tab completion answers again - every shell’s completion script was being refused as a mistyped command.
 
@@ -6710,13 +6813,13 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-31)
+[Section titled “Changed”](#changed-32)
 
 * `drive items upload --recursive` sends a deep tree in fewer round trips.
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-33)
+[Section titled “Fixed”](#fixed-34)
 
 * `drive folders create /a/b/c` makes the folders above `c` instead of failing, and says how many it made.
 * `drive folders create` names the file standing in the path instead of failing with `Link has no hash key`.
@@ -6727,7 +6830,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-32)
+[Section titled “Changed”](#changed-33)
 
 * The command is `proton`. `proton-cli` stays on your `PATH` as a second name, so nothing already written breaks and upgrading does not sign you out.
 * **Breaking.** `go install github.com/roman-16/proton-cli/cmd/proton@latest` - the path gained `/cmd/proton`. Every other way of installing is unchanged.
@@ -6739,7 +6842,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Added
 
-[Section titled “Added”](#added-27)
+[Section titled “Added”](#added-28)
 
 * `drive items revisions download PATH REVISION_REF` reads an earlier version out to disk or into a pipe, leaving the file as it is.
 * `drive items revisions delete PATH REVISION_REF` removes an earlier version permanently.
@@ -6752,7 +6855,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Changed
 
-[Section titled “Changed”](#changed-33)
+[Section titled “Changed”](#changed-34)
 
 * **Breaking.** An unrecognised reference exits `3` (not found) rather than `1`. Update scripts that read `1` as “no such thing”.
 * **Breaking.** A bad command line exits `1` (user error) rather than `2` (authentication), even when signed out.
@@ -6773,7 +6876,7 @@ Adding a version section here is what publishes a release, so this file is the o
 
 ### Fixed
 
-[Section titled “Fixed”](#fixed-34)
+[Section titled “Fixed”](#fixed-35)
 
 * IDs that begin with `-` are no longer read as flags, in full, short and `SHARE/ITEM` references.
 * `drive items revisions restore` reports success instead of an error when Proton accepts it.
@@ -10128,7 +10231,15 @@ To confirm a change, run `get` on the ID the command printed rather than searchi
 
 An account has rate limits. The sending quota on free accounts is the one most people meet.
 
-A run that suddenly fails with exit `5` after working fine is almost always a rate limit, not a bug. Wait it out. A loop that acts on many things should sleep between iterations.
+A run that suddenly fails with exit `5` after working fine is almost always a rate limit, not a bug:
+
+```console
+$ proton mail messages list
+Error: Proton is rate limiting this account: Too many recent API requests.
+Try:   again in 10m
+```
+
+`proton` waits by itself when Proton asks for 2 minutes or less, and stops at once when it asks for more. Only the contents of a Drive file wait longer, up to an hour at a time. Wait as long as the message says. A loop that acts on many things should sleep between iterations.
 
 A dropped connection or a server error is retried automatically for anything that only reads, and for signing in. Nothing that changes something is ever sent twice.
 
@@ -10155,7 +10266,7 @@ A message lives in exactly one folder and carries any number of labels. `move` c
 
 [Section titled “A short ID does not resolve”](#a-short-id-does-not-resolve)
 
-Short IDs are remembered per machine, in `~/.config/proton-cli/idcache/<profile>.json`. One copied from another machine’s output means nothing here.
+Short IDs are remembered per machine, in [the ID cache](/using/settings/#the-id-cache). One copied from another machine’s output means nothing here, and neither does any while the cache is turned off.
 
 Run the matching `list` first, or use the full ID. ([More](/using/naming/#short-ids).)
 
@@ -10686,7 +10797,7 @@ proton mail messages list --folder all --sort size --limit 10
 
 A `Signature:` line reports the verdict of the signature check against the sender’s key.
 
-Reading somebody’s answer to an invitation you sent records it on your event; see [Attendees](/calendar/#attendees).
+Reading somebody’s answer to an invitation you sent records it on your event; see [Attendees](/calendar/#attendees). [Turning Calendar off](/using/confirmations/#turn-things-off) leaves the event alone.
 
 ## Count unread mail
 
@@ -10893,6 +11004,43 @@ proton mail drafts send REF
 `update` replaces only what you pass. `--to`, `--cc` and `--bcc` replace the whole list; `--attach` adds a file and `--detach` removes one.
 
 `REF` resolves within Drafts only, so editing “Report” can never reach a message you already sent. Sending a draft delivers it exactly as stored.
+
+### Send only what was approved
+
+[Section titled “Send only what was approved”](#send-only-what-was-approved)
+
+A draft can change between reading it and sending it. `messages get` shows its version, and `--if-version` sends the draft only while that is still its version:
+
+```bash
+version=$(proton mail messages get REF --output json | jq --raw-output .version)
+proton mail drafts send REF --if-version "$version"
+```
+
+```console
+$ proton mail drafts send 5bH2mQxK --if-version 3f9a1c7e5b2d8046
+Error: The draft "Quarterly numbers" has changed since that version. Nothing was sent.
+Try:   proton mail messages get 5bH2mQxK
+```
+
+It exits `4`. The version changes with the sender, the recipients, the subject, the text, the attachments and the receipt request, and not when the same draft is saved again. An edit in the instant of sending can still slip through.
+
+### Find out whether a send went out
+
+[Section titled “Find out whether a send went out”](#find-out-whether-a-send-went-out)
+
+Create the draft first, so you hold its ID whatever happens to the send:
+
+```bash
+id=$(proton mail drafts create --to alice@proton.me --subject Report --body "Draft one.")
+proton mail drafts send "$id"
+```
+
+If the send was cut off, or exited `9`, run it again with that ID. The message goes out if it had not, and is refused with exit `4` if it had. A subject can match another draft by then.
+
+```console
+$ proton mail drafts send "$id"
+Error: That message was already sent, on 2026-04-16 09:12.
+```
 
 ## Organize
 
@@ -12223,6 +12371,8 @@ Send a draft as it stands.
 
 No signature is appended: the draft already holds whatever signature it was created with.
 
+–if-version sends only the version that was read or approved. A draft whose sender, recipients, subject, text, attachments or receipt request changed since is refused with exit 4. So is a message that was already sent.
+
 ```plaintext
 proton mail drafts send REF
 ```
@@ -12230,14 +12380,16 @@ proton mail drafts send REF
 ```bash
 proton mail drafts send 5bH2mQxK
 proton mail drafts send 5bH2mQxK --send-at 2026-04-16T09:00
+proton mail drafts send 5bH2mQxK --if-version 3f9a1c7e5b2d8046
 ```
 
-| Flag                        | Description                                                                      |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| `--eo-password-file string` | Read the password for recipients outside Proton from a file, or - for stdin      |
-| `--eo-password-hint string` | Hint shown to password-protected recipients                                      |
-| `--expires string`          | Self-destruct after DURATION (e.g. 7d, 24h), or never                            |
-| `--send-at string`          | Schedule delivery (RFC 3339, or YYYY-MM-DDTHH:MM in the zone you are working in) |
+| Flag                        | Description                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `--eo-password-file string` | Read the password for recipients outside Proton from a file, or - for stdin       |
+| `--eo-password-hint string` | Hint shown to password-protected recipients                                       |
+| `--expires string`          | Self-destruct after DURATION (e.g. 7d, 24h), or never                             |
+| `--if-version string`       | Send only while the draft is still at this version, as mail messages get shows it |
+| `--send-at string`          | Schedule delivery (RFC 3339, or YYYY-MM-DDTHH:MM in the zone you are working in)  |
 
 ## `update`
 
@@ -17990,7 +18142,9 @@ proton pass trash list --vault Archive
 
 Put items back where they came from.
 
-What a hidden vault holds in its trash is left out of –all unless –vault names it.
+A REF is looked for in the trash alone, by name, alias, website or ID.
+
+What a hidden vault holds in its trash is left out unless –vault names the vault, or REF is the item’s ID.
 
 ```plaintext
 proton pass trash restore [REF...]
@@ -18499,7 +18653,9 @@ export PROTON_CONFIRM='mutations=deny'
 export PROTON_CONFIRM='mutations=deny, mail messages send:default'
 ```
 
-The full syntax is in [Writing a policy](/using/confirmations/#writing-a-policy).
+To leave it one app and nothing else, see [Turn things off](/using/confirmations/#turn-things-off). The full syntax is in [Writing a policy](/using/confirmations/#writing-a-policy).
+
+When you approve the mail it writes, have it send with `--if-version`, so what goes out is [what you approved](/mail/#send-only-what-was-approved).
 
 Give it [a profile of its own](/account/#more-than-one-account) if you want a way to cut it off:
 
@@ -18578,6 +18734,49 @@ Error: Would delete 112 messages. This cannot be undone.
 Try:   --yes to confirm, or --dry-run to see what it would touch.
 ```
 
+## Turn things off
+
+[Section titled “Turn things off”](#turn-things-off)
+
+Under `deny` in [the config file](/using/settings/#the-config-file), name an app, a collection or one command:
+
+```yaml
+confirm:
+  deny:
+    drive: all                # Drive, completely
+    calendar: mutations       # Calendar stays readable
+    mail messages delete: all # this one command
+```
+
+To turn everything off except one app, deny `*` and give that app `default`:
+
+```yaml
+confirm:
+  deny:
+    "*": all
+    mail: default
+```
+
+Signing in is off as well then, so run `proton account login` first. `proton api` reaches every app, and `api: all` turns it off.
+
+A command that is off exits `6`, and `--yes` does not get past it. What each word covers is under [Writing a policy](#writing-a-policy).
+
+**What is off for a command is off for what other commands do there:**
+
+| Turned off                            | What happens                                                                                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Changing events                       | `mail messages get` and `mail conversations get` show a guest’s answer without recording it on your event                                                                 |
+| Sending mail                          | An event with a guest outside Proton is refused, as is deleting it, a change you would have to tell them about, and answering an invitation from outside Proton           |
+| Making, renaming or deleting meetings | `--meet` is refused. An event your settings would give a link is made without one, a renamed event keeps its meeting’s title, and `--no-meet` on a whole event is refused |
+| Reading an app                        | `account export` and `index` leave that app out and say so, or refuse when you named it                                                                                   |
+
+```console
+$ proton calendar events create --title "Design review" --start 2026-11-03T10:00 --attendee jane@example.com
+Error: Inviting jane@example.com means sending mail, and running proton mail messages send is turned off by your confirmation policy.
+```
+
+Sending mail looks up the recipient’s trusted key even with `contacts` off.
+
 ## Making more commands ask
 
 [Section titled “Making more commands ask”](#making-more-commands-ask)
@@ -18645,6 +18844,8 @@ Try:   mail
 | `default`   | Nothing beyond the table above, so a narrower scope can opt out of a broader directive |
 
 `proton api` sends whatever request you type, so it counts as a deletion whichever method you give it. A policy covering `deletions` or `mutations` covers every raw request, `GET` included.
+
+`proton drive sync watch` counts as a mutation, and it is asked about once, before it starts.
 
 ### Exceptions
 
@@ -18805,7 +19006,7 @@ Short IDs carry no ellipsis and never start with a dash, so they copy cleanly ou
 
 **In JSON, pass back a record’s `id`.** It is exactly what the list’s ID column shows, whole, even when it holds a `/` or an `@`.
 
-**A short ID copied from another machine works too**, except for a message or conversation, a Drive item, a Pass folder, and a meeting or room. For those, run the matching `list` on this machine first, or use the full ID. The short IDs this machine printed are kept in `~/.config/proton-cli/idcache/<profile>.json`.
+**A short ID copied from another machine works too**, except for a message or conversation, a Drive item, a Pass folder, and a meeting or room. For those, run the matching `list` on this machine first, or use the full ID. The short IDs this machine printed are kept in [the ID cache](/using/settings/#the-id-cache), which can be turned off.
 
 ## Tab completion
 
@@ -19254,6 +19455,8 @@ Restart=always
 WantedBy=default.target
 ```
 
+With a [policy that asks about mutations](/using/confirmations/#writing-a-policy), add `--yes`.
+
 On a server, sync on a timer instead. `proton drive sync apply` syncs every folder once, and its exit code says whether a folder is gone or the next run should try again: [sync apply](/drive/sync/#apply).
 
 /etc/systemd/system/proton-sync.service
@@ -19439,6 +19642,7 @@ The top level applies whichever profile you are acting as. `per-profile:` narrow
 | `download-limit`  | `--download-limit` ([below](#capping-upload-and-download-speed))                               |
 | `full-ids`        | `--full-ids`                                                                                   |
 | `no-color`        | `--no-color`; `NO_COLOR`                                                                       |
+| `no-id-cache`     | `--no-id-cache`; `PROTON_NO_ID_CACHE` ([what it is](#the-id-cache))                            |
 | `no-input`        | `--no-input`; `PROTON_NO_INPUT`                                                                |
 | `no-log`          | `--no-log`; `PROTON_NO_LOG`                                                                    |
 | `no-update-check` | `PROTON_NO_UPDATE_CHECK`                                                                       |
@@ -19543,6 +19747,7 @@ $ proton --quiet=false mail messages list
 | `NO_COLOR`               | Set to any value, even empty, to turn colour off ([no-color.org](https://no-color.org))                                                                 |
 | `FORCE_COLOR`            | Set to any value, even empty, to paint even when the output is piped ([force-color.org](https://force-color.org)). Set beside `NO_COLOR`, this one wins |
 | `COLORTERM`              | Set to `truecolor` or `24bit` if your terminal takes 24-bit colour and does not advertise it. Only affects how exactly a colour swatch is drawn         |
+| `PROTON_NO_ID_CACHE`     | Set to any value, even empty, to keep no record of what was shown ([what that is](#the-id-cache))                                                       |
 | `PROTON_NO_INPUT`        | Set to any value, even empty, to never prompt. A missing credential becomes an error                                                                    |
 | `PROTON_LOG_LEVEL`       | `debug`, `info`, `warn` or `error`                                                                                                                      |
 | `PROTON_NO_LOG`          | Set to any value, even empty, to write no diagnostic log ([what that is](#the-diagnostic-log))                                                          |
@@ -19559,7 +19764,7 @@ $ proton --quiet=false mail messages list
 | `~/.config/proton-cli/config.yaml`             | Your settings and confirmation policy. You write this one                                                                         |
 | `~/.config/proton-cli/sessions/<profile>.json` | Session tokens and the encrypted key password (mode `0600`)                                                                       |
 | `~/.config/proton-cli/sessions/<profile>.lock` | Empty. Lets one command at a time change the session                                                                              |
-| `~/.config/proton-cli/idcache/<profile>.json`  | Short-ID lookup table ([what that is](/using/naming/#short-ids))                                                                  |
+| `~/.config/proton-cli/idcache/<profile>.json`  | The IDs, subjects and names your listings showed, unencrypted (mode `0600`, [what that is](#the-id-cache))                        |
 | `~/.config/proton-cli/index/<profile>/`        | The encrypted copy `proton index create` builds (mode `0600`, [what it is for](/local-index/))                                    |
 | `~/.config/proton-cli/sync/<profile>/`         | The folders this computer syncs, and what each side held when they last agreed ([what that is](/drive/#sync-a-folder-with-drive)) |
 | `~/.config/proton-cli/installation`            | The name this copy of proton gives Proton when it uploads, so it can clear an upload it left unfinished                           |
@@ -19567,6 +19772,25 @@ $ proton --quiet=false mail messages list
 | `~/.config/proton-cli/logs/`                   | What every run did, one file per day ([below](#the-diagnostic-log))                                                               |
 
 Those are the Linux paths. macOS uses `~/Library/Application Support/proton-cli/`, and Windows uses `%APPDATA%\proton-cli\`. Nothing else is written.
+
+## The ID cache
+
+[Section titled “The ID cache”](#the-id-cache)
+
+Short IDs and Tab completion work from a file of what your listings showed: the last 10,000 IDs per profile, with the subject, name or address beside each. That includes mail subjects, contact names and the names of Pass items. No password, message body or file content is in it.
+
+The file is readable only by you and is not encrypted. To keep none:
+
+```console
+$ proton --no-id-cache mail messages list
+$ PROTON_NO_ID_CACHE=1 proton mail messages list
+```
+
+```yaml
+no-id-cache: true
+```
+
+IDs then print in full, and Tab offers commands and flags but none of your own things. A file already there is neither read nor removed; delete `~/.config/proton-cli/idcache/` to be rid of it.
 
 ## The diagnostic log
 
@@ -19607,6 +19831,7 @@ Every command takes these.
 | `--force-color`                        | Paint even when the output is piped or redirected (env: `FORCE_COLOR`)                             |
 | `--log-level debug\|info\|warn\|error` | Logging verbosity (env: `PROTON_LOG_LEVEL`)                                                        |
 | `--zone NAME`                          | IANA time zone to work in (env: `TZ`)                                                              |
+| `--no-id-cache`                        | Keep no record of what was shown, and print IDs in full (env: `PROTON_NO_ID_CACHE`)                |
 | `--no-input`                           | Never prompt. A missing credential becomes an error (env: `PROTON_NO_INPUT`)                       |
 | `--no-log`                             | Write no diagnostic log for this run (env: `PROTON_NO_LOG`)                                        |
 | `--verified TOKEN`                     | A human verification already solved, as the refusal printed it (env: `PROTON_VERIFIED`)            |
